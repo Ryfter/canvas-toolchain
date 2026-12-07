@@ -237,10 +237,12 @@ missing key kills an archive in preflight. `setup_canvas_backup` generates that 
 it: the file sets `token_env = "CANVAS_TOKEN"` and `download_canvas_archive` injects the token
 into the child environment at spawn, keeping the credential in exactly one place on disk.
 
-**Sorting rule (three bugs of one class fixed in PR #141):** any comparator over a timestamp
-needs an explicit tie-break, and any sort whose input order comes from `readdirSync` needs a
-total order. Same-millisecond ties made `findMostRecentPrior` return the *oldest* semester and
-let the filesystem choose which publish snapshot `computePruneList` **deleted**.
+**Sorting rule (three bugs of one class fixed in PR #141):** a timestamp sort goes through
+`compareByTimestamp` in `@canvas-toolchain/shared-types`. The tie-break key is a required
+argument, and the comparator returns 0 when both keys match. Same-millisecond ties made
+`findMostRecentPrior` return the oldest semester and let the filesystem choose which publish
+snapshot `computePruneList` deleted. `scripts/check-sort-comparators.mjs` rejects a timestamp
+sort that does not call it, and a comparator that returns `-1` when the keys are equal.
 
 **Test isolation:** Design Studio's vitest config sandboxes `CANVAS_DESIGN_HOME` to a temp dir
 for every test file (`packages/canvas-design-studio/tests/setup-sandbox-home.ts`). Keep it —

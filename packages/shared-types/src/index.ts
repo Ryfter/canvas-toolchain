@@ -194,6 +194,8 @@ export interface PageClos {
 // ── Canvas host ──────────────────────────────────────────────────────────────
 
 export { normalizeCanvasHost, canvasBaseUrl } from './canvas-host.js';
+export { compareByTimestamp } from './compare.js';
+export type { SortDirection } from './compare.js';
 export * from './app-paths.js';
 export { remapLegacyPath } from './legacy-path-remap.js';
 export { legacyEntryRoot, migrateLegacyAppHome, MIGRATION_JOURNAL_FILE } from './app-home-migration.js';
