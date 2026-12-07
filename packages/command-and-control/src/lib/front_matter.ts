@@ -12,6 +12,7 @@
 // original input unchanged, so non-design keys are preserved and parse failures
 // degrade gracefully rather than throwing.
 
+import { splitFrontMatter } from '@canvas-toolchain/shared-types';
 import { parse as parseYaml } from 'yaml';
 
 export interface ParsedFrontMatter {
@@ -19,21 +20,14 @@ export interface ParsedFrontMatter {
   content: string;
 }
 
-// Opening fence must be the first line; capture an optional YAML block lazily up
-// to the next `---` fence line, then the remainder is the body. The block is
-// optional so an empty front matter (`---\n---\n`) is still recognized.
-// Tolerates CRLF.
-const FM_PATTERN = /^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n([\s\S]*))?$/;
-
 export function parseFrontMatter(input: string): ParsedFrontMatter {
-  const str = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
-  const match = FM_PATTERN.exec(str);
-  if (!match) {
+  const split = splitFrontMatter(input);
+  if (split.yaml === null) {
     return { data: {}, content: input };
   }
 
-  const block = match[1];
-  const content = match[2] ?? '';
+  const block = split.yaml;
+  const content = split.body;
   if (!block || block.trim() === '') {
     return { data: {}, content };
   }

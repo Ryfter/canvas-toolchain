@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { splitFrontMatter } from '@canvas-toolchain/shared-types';
 import { basename, extname, join } from 'node:path';
 import { snapshotsRootFor } from '../tools/publish/snapshot_store.js';
 
@@ -44,10 +45,10 @@ export function walkForCourses(root: string, depth = 0): string[] {
 
 function readFmFlatFields(filePath: string): Record<string, string> {
   const raw = readFileSync(filePath, 'utf-8');
-  const m = raw.match(/^---\n([\s\S]*?)\n---/);
-  if (!m) return {};
+  const split = splitFrontMatter(raw);
+  if (split.yaml === null) return {};
   const out: Record<string, string> = {};
-  for (const line of m[1].split('\n')) {
+  for (const line of split.yaml.split('\n')) {
     const fm = line.match(/^([a-z_]+):\s*"?([^"]*)"?\s*$/);
     if (fm) out[fm[1]] = fm[2].trim();
   }

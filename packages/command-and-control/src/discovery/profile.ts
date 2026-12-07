@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { splitFrontMatter } from '@canvas-toolchain/shared-types';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { getCcHomePath } from '../kb/config.js';
 
@@ -88,9 +89,6 @@ export function saveProfile(p: InstitutionProfile, path: string = getProfilePath
   return path;
 }
 
-/** Front-matter splitter — same shape used by CDS's course-config writers. */
-const FM_PATTERN = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/;
-
 /**
  * Set the `tools:` delta INSIDE a course's course-config.md front matter (so the dashboard,
  * front-matter consumers, and #77 can read it back). Re-serializes the front matter, preserves
@@ -105,11 +103,11 @@ export function writeClassDelta(courseDir: string, delta: { uses?: string[]; ski
 
   let fm: Record<string, unknown> = {};
   let body = '';
-  const m = prior.match(FM_PATTERN);
-  if (m) {
-    const parsed = parseYaml(m[1]);
+  const split = splitFrontMatter(prior);
+  if (split.yaml !== null) {
+    const parsed = parseYaml(split.yaml);
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) fm = parsed as Record<string, unknown>;
-    body = m[2];
+    body = split.body;
   } else {
     body = prior; // no front matter yet → keep the whole file as body and prepend one
   }

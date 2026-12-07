@@ -7,6 +7,7 @@
 // parse failures degrade to empty data rather than throwing, and serialize
 // round-trips through parse.
 
+import { splitFrontMatter } from '@canvas-toolchain/shared-types';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
 export interface ParsedBrief {
@@ -14,19 +15,14 @@ export interface ParsedBrief {
   body: string;
 }
 
-// Opening fence on the first line; optional YAML block (so `---\n---\n` is
-// valid) up to the closing `---` fence line; remainder is the body. CRLF-safe.
-const FM_PATTERN = /^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n([\s\S]*))?$/;
-
 export function parseBriefFile(content: string): ParsedBrief {
-  const str = content.charCodeAt(0) === 0xfeff ? content.slice(1) : content;
-  const match = FM_PATTERN.exec(str);
-  if (!match) {
+  const split = splitFrontMatter(content);
+  if (split.yaml === null) {
     return { data: {}, body: content };
   }
 
-  const block = match[1];
-  const body = match[2] ?? '';
+  const block = split.yaml;
+  const body = split.body;
   if (!block || block.trim() === '') {
     return { data: {}, body };
   }

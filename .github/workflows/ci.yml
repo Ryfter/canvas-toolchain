@@ -40,6 +40,11 @@ jobs:
           node scripts/check-app-paths.mjs
           node scripts/check-app-paths.mjs --self-test
 
+      - name: Front matter guard
+        run: |
+          node scripts/check-front-matter.mjs
+          node scripts/check-front-matter.mjs --self-test
+
       - name: Release notes guard
         run: |
           node scripts/check-release-notes.mjs

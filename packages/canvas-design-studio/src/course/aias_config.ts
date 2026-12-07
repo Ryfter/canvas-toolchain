@@ -1,8 +1,6 @@
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
-import type { AiasLevel } from '@canvas-toolchain/shared-types';
-
-const FM_PATTERN = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/;
+import { splitFrontMatter, type AiasLevel } from '@canvas-toolchain/shared-types';
 
 function isAiasLevel(v: unknown): v is AiasLevel {
   return v === 1 || v === 2 || v === 3 || v === 4 || v === 5;
@@ -15,16 +13,16 @@ export interface AiasDefaults {
 
 function readFm(filePath: string): { fm: Record<string, unknown>; body: string } {
   const raw = readFileSync(filePath, 'utf-8');
-  const m = raw.match(FM_PATTERN);
-  if (!m) return { fm: {}, body: raw };
+  const split = splitFrontMatter(raw);
+  if (split.yaml === null) return { fm: {}, body: raw };
   let fm: Record<string, unknown> = {};
   try {
-    const parsed = parseYaml(m[1]);
+    const parsed = parseYaml(split.yaml);
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       fm = parsed as Record<string, unknown>;
     }
   } catch {}
-  return { fm, body: m[2] };
+  return { fm, body: split.body };
 }
 
 export function readAiasDefaults(courseConfigPath: string): AiasDefaults {

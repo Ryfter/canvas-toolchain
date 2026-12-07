@@ -89,6 +89,17 @@ describe('parseCourseConfig', () => {
     }
   });
 
+  it('reads a CRLF course-config instead of throwing No YAML front matter found', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'course-config-crlf-'));
+    const path = join(dir, 'course-config.md');
+    writeFileSync(path, '---\r\ninstitution: Example University\r\ncourse_name: N\r\n---\r\n');
+    try {
+      expect(parseCourseConfig(path).institution).toBe('Example University');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('leaves oralAssessmentLaunchDomain undefined when absent', () => {
     const { path, dir } = writeTmpConfig('institution: Example University');
     try {

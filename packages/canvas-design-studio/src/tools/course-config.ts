@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { splitFrontMatter } from '@canvas-toolchain/shared-types';
 import Color from 'color';
 import type { CourseConfig, CourseColors, PageType, WeekEntry } from '../course-types.js';
 import { PAGE_TYPES } from '../course-types.js';
@@ -101,11 +102,13 @@ function loadInstitutionColors(): CourseColors {
 
 export function parseCourseConfig(filePath: string): CourseConfig {
   const content = readFileSync(filePath, 'utf-8');
-  const fmMatch = content.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (!fmMatch) throw new Error(`No YAML front matter found in ${filePath}`);
+  const split = splitFrontMatter(content);
+  if (split.yaml === null || split.yaml.trim() === '') {
+    throw new Error(`No YAML front matter found in ${filePath}`);
+  }
 
-  const fm = parseFrontMatterYaml(fmMatch[1]);
-  const body = fmMatch[2];
+  const fm = parseFrontMatterYaml(split.yaml);
+  const body = split.body;
 
   const inst = loadInstitutionColors();
   const colorBlock = (fm.colors ?? {}) as Record<string, string>;
