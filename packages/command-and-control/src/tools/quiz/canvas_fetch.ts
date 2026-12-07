@@ -1,4 +1,5 @@
 // src/tools/quiz/canvas_fetch.ts
+import { CanvasPaginationOffHostError, parseNextCanvasLink } from '@canvas-toolchain/shared-types';
 import type { LiveQuizPayload, QuizItem, QuizMeta } from './types.js';
 
 export interface CanvasCfg {
@@ -27,12 +28,6 @@ export class QuizFetchError extends Error {
 
 function authHeaders(token: string): Record<string, string> {
   return { Authorization: `Bearer ${token}`, Accept: 'application/json' };
-}
-
-function parseNextLink(linkHeader: string | null): string | undefined {
-  if (!linkHeader) return undefined;
-  const next = linkHeader.split(',').find((part) => part.includes('rel="next"'));
-  return next?.match(/<([^>]+)>/)?.[1];
 }
 
 async function getJson(url: string, deps: FetchLiveQuizDeps): Promise<{ body: unknown; link: string | null }> {
@@ -69,24 +64,17 @@ async function fetchArrayPaged(
       throw new QuizFetchError('CANVAS_HTTP_ERROR', `Expected array from ${url}.`);
     }
     items.push(...body);
-    const rawNext = parseNextLink(link);
-    if (rawNext === undefined) {
-      url = undefined;
-      continue;
-    }
-    let next: URL | undefined;
     try {
-      next = new URL(rawNext);
-    } catch {
-      next = undefined;
+      url = parseNextCanvasLink(link, expectedOrigin);
+    } catch (err) {
+      if (err instanceof CanvasPaginationOffHostError) {
+        throw new QuizFetchError(
+          err.code,
+          'Refused off-origin or unparseable Link next for quiz questions pagination.',
+        );
+      }
+      throw err;
     }
-    if (!next || next.origin !== expectedOrigin) {
-      throw new QuizFetchError(
-        'CANVAS_OFF_ORIGIN_PAGINATION',
-        `Refused off-origin or unparseable Link next for quiz questions pagination.`,
-      );
-    }
-    url = next.toString();
   }
   return items;
 }

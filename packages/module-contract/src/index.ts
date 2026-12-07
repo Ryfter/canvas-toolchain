@@ -1,5 +1,7 @@
 import type { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
+export { parseNextCanvasLink, CanvasPaginationOffHostError } from './canvas-pagination.js';
+
 /** One MCP tool a module contributes. */
 export interface ModuleTool {
   schema: Tool;
