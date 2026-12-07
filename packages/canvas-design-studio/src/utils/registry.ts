@@ -107,7 +107,7 @@ function getLatestVersion(dirs: string[], id: string): string | null {
       const bVal = bParts[i] || 0;
       if (aVal !== bVal) return bVal - aVal; // Descending
     }
-    return b > a ? 1 : -1;
+    return b.localeCompare(a);
   });
 
   return matching[0];

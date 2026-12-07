@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { compareByTimestamp } from '@canvas-toolchain/shared-types';
 import { snapshotsRootFor, readManifest, readState } from '../publish/snapshot_store.js';
 import { readPublishStateMeta } from '../publish/state_meta.js';
 import type { PreviewManifest, PublishState, BackupStatusCode } from '../publish/manifest_types.js';
@@ -79,10 +80,9 @@ export async function listPublishSnapshots(
 
   // Secondary key so snapshots published in the same millisecond always list in
   // the same order rather than in whatever order the filesystem returned them.
-  entries.sort(
-    (a, b) =>
-      a.publishedAt.localeCompare(b.publishedAt) || a.snapshotId.localeCompare(b.snapshotId),
-  );
+  entries.sort((a, b) => compareByTimestamp(
+    a.publishedAt, b.publishedAt, a.snapshotId, b.snapshotId, 'asc',
+  ));
 
   return { currentlyLiveSnapshotId, snapshots: entries };
 }

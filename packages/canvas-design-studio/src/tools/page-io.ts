@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
+import { compareByTimestamp } from '@canvas-toolchain/shared-types';
 
 // All four types are exported because src/index.ts needs them for type-casting args.
 // Co-located here (not in src/types.ts) because they're only used by this file + index.ts.
@@ -43,7 +44,7 @@ export function loadCanvasPage(input: LoadCanvasPageInput, outputDir = OUTPUT_DI
 
   const sorted = htmlFiles
     .map(f => ({ name: f, mtime: statSync(join(outputDir, f)).mtimeMs }))
-    .sort((a, b) => b.mtime - a.mtime);
+    .sort((a, b) => compareByTimestamp(a.mtime, b.mtime, a.name, b.name, 'desc'));
 
   const filename = sorted[0].name;
   try {

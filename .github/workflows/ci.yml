@@ -45,6 +45,11 @@ jobs:
           node scripts/check-release-notes.mjs
           node scripts/check-release-notes.mjs --self-test
 
+      - name: Timestamp sort guard
+        run: |
+          node scripts/check-sort-comparators.mjs
+          node scripts/check-sort-comparators.mjs --self-test
+
       - name: Build all packages
         run: npm run build
 

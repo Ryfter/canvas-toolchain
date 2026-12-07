@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { compareByTimestamp } from '@canvas-toolchain/shared-types';
 import { getCcDataPath } from '../../kb/config.js';
 import { loadCanvasConfig } from '../setup_canvas.js';
 import {
@@ -152,7 +153,9 @@ export function findStaleSnapshot(courseId: number): StaleSnapshotPointer | unde
     } catch { /* skip corrupt */ }
   }
   if (candidates.length === 0) return undefined;
-  candidates.sort((a, b) => a.state.lastUpdatedAt < b.state.lastUpdatedAt ? 1 : -1);
+  candidates.sort((a, b) => compareByTimestamp(
+    a.state.lastUpdatedAt, b.state.lastUpdatedAt, a.snapshotId, b.snapshotId, 'desc',
+  ));
   const latest = candidates[0]!;
   const failed = latest.state.failed;
   if (!failed) return undefined;
