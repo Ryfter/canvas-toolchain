@@ -113,6 +113,20 @@ describe('writeClassDelta', () => {
     expect(m[2]).toContain('# Just a heading');
   });
 
+  it('keeps a single fence when the course config is CRLF', () => {
+    const courseDir = join(ccHomeDir, 'CRLF370');
+    mkdirSync(courseDir, { recursive: true });
+    writeFileSync(
+      join(courseDir, 'course-config.md'),
+      '---\r\ncourse_number: ITM 370\r\n---\r\n# Body heading\r\n',
+    );
+    writeClassDelta(courseDir, { uses: ['gradescope'] });
+    const txt = readFileSync(join(courseDir, 'course-config.md'), 'utf-8');
+    expect(txt.match(/^---\r?$/gm)).toHaveLength(2);
+    expect(txt).toContain('gradescope');
+    expect(txt).toContain('# Body heading');
+  });
+
   it('throws COURSE_NOT_FOUND for a missing course dir', () => {
     expect(() => writeClassDelta(join(ccHomeDir, 'nope'), { uses: ['x'] })).toThrow(/COURSE_NOT_FOUND/);
   });

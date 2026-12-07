@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { splitFrontMatter } from '@canvas-toolchain/shared-types';
 import type { CourseConfig, PageContent, PageFrontMatter, PageType } from '../course-types.js';
 import { loadTemplate } from '../utils/registry.js';
 
@@ -99,9 +100,9 @@ function parseFrontMatterSimple(yaml: string): PageFrontMatter {
 
 export function parsePageContent(filePath: string, pageType: PageType): PageContent {
   const raw = readFileSync(filePath, 'utf-8');
-  const fmMatch = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  const frontMatter = fmMatch ? parseFrontMatterSimple(fmMatch[1]) : {};
-  const body = fmMatch ? fmMatch[2] : raw;
+  const split = splitFrontMatter(raw);
+  const frontMatter = split.yaml !== null ? parseFrontMatterSimple(split.yaml) : {};
+  const body = split.yaml !== null ? split.body : raw;
 
   // Verbatim-imported pages: skip section extraction. The body is raw HTML
   // lifted from the source archive by import_course's preserveOriginalHtml

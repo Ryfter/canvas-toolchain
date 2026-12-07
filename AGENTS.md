@@ -242,6 +242,8 @@ needs an explicit tie-break, and any sort whose input order comes from `readdirS
 total order. Same-millisecond ties made `findMostRecentPrior` return the *oldest* semester and
 let the filesystem choose which publish snapshot `computePruneList` **deleted**.
 
+**Front matter:** split a leading YAML fence with `splitFrontMatter` from `@canvas-toolchain/shared-types`. A `/^---\n/` split misses CRLF (and a BOM), so readers return empty or throw, and writers that then treat the whole file as the body emit a second fence. `scripts/check-front-matter.mjs` fails the build on a new hand-rolled fence regex.
+
 **Test isolation:** Design Studio's vitest config sandboxes `CANVAS_DESIGN_HOME` to a temp dir
 for every test file (`packages/canvas-design-studio/tests/setup-sandbox-home.ts`). Keep it —
 without it a test that forgets its own `beforeEach` overwrites the professor's real
