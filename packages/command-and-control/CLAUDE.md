@@ -69,7 +69,7 @@ Both formerly-pending items have since shipped:
 - **Course-wide publish as one reviewed transaction (#64)** — shipped as the Versioning & Rollback (V&R) system: `preview_course_publish` + `publish_course` with per-snapshot store, rollback, widget publishing, Canvas breadcrumbs, per-page approvals, and snapshot retention/auto-pruning. No longer a placeholder.
 - **A single native installer (#63)** — shipped in v1.0 (Go + Fyne; see Native Installer Design below).
 
-Shipping in v0.9.1 (Plan 1 — `installer/docs/plans/2026-05-26-cc-credential-tools-and-update-nudge.md`):
+Shipped in v0.9.1 (Plan 1 — `installer/docs/plans/2026-05-26-cc-credential-tools-and-update-nudge.md`):
 
 - `setup_anthropic` MCP tool — atomic 0o600 write to `~/.command-and-control/anthropic-config.json`, validates against `api.anthropic.com/v1/messages`.
 - `setup_canvas` MCP tool — same pattern, validates against `/api/v1/users/self`.
@@ -174,11 +174,13 @@ Ideas:
 
 These three ideas are related — the rubric system could use the hierarchy framework, and both could appear in the showcase.
 
-### Local C&C Dashboard (lowest priority — function and awesome first)
+### Local C&C Dashboard
+
+The read-only course-health page shipped as #68 (`open_dashboard`; see Local Dashboard above). A management UI for pipeline history and vocab editing was not built. The note below is the original priority call, not a description of the current tool.
 
 **Reasoning:** "I want it to function first, and be awesome, then we can move to something more."
 
-A local web dashboard for managing the toolchain: semester stats, course health at a glance, pipeline run history, vocab/config management UI. Stats pulled from previous semesters. Not worth building until the core workflow is solid and the installer makes setup frictionless for professors. This is the last thing on the list.
+A local web dashboard for managing the toolchain: semester stats, course health at a glance, pipeline run history, vocab/config management UI. Stats pulled from previous semesters.
 
 ## Reasoning Behind the Current Shape
 

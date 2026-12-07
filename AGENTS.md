@@ -210,10 +210,8 @@ token, Canvas host, and backup TOML contents are absent from the serialized outp
 assertion when extending the shape.
 
 **Readiness engine (issue #151, closed):** the promise "this professor can now use Canvas Toolchain" is owned by one engine (`readSetupState()` / `applySetup()` / `runDoctor()` in C&C `src/setup/`), with the installer summary screen, `npx canvas-toolchain doctor`, and AI chat as thin clients. Extend the doctor rather than adding a second definition of "installed".
-can now use Canvas Toolchain." The installer, the README, `get_cc_status`, and the tutorial each
-define "installed" differently. Independent reviews converged on one readiness engine
-(`readSetupState()` / `applySetup()` / `runDoctor()`) with the installer, npm path, and AI chat as
-thin clients. **Do not implement this unasked** — it is Kevin's design call.
+
+**Agent handoffs:** `AGENTS.md` and `CLAUDE.md` are what the next agent reads first. Do not cite a machine-local checkout (a drive-letter path into a personal dev folder) or a source file that has moved, and do not leave a guard allowlist entry in place after the call it exempted is gone. `scripts/check-app-paths.mjs` fails the build on both.
 
 ---
 
