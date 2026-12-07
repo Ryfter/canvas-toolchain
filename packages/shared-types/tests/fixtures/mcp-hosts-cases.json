@@ -1,0 +1,138 @@
+{
+  "cases": [
+    {
+      "name": "claude-code is installed from ~/.claude.json alone",
+      "platform": "any",
+      "presentFiles": [".claude.json"],
+      "host": "claude-code",
+      "expectInstalled": true,
+      "expectConfigSuffix": ".claude.json",
+      "expectServersKey": "mcpServers"
+    },
+    {
+      "name": "claude-code is absent when neither marker exists",
+      "platform": "any",
+      "host": "claude-code",
+      "expectInstalled": false,
+      "expectServersKey": "mcpServers"
+    },
+    {
+      "name": "claude-code is installed from ~/.claude",
+      "platform": "any",
+      "presentDirs": [".claude"],
+      "host": "claude-code",
+      "expectInstalled": true,
+      "expectConfigSuffix": ".claude.json",
+      "expectServersKey": "mcpServers"
+    },
+    {
+      "name": "gemini is not installed when only Antigravity occupies ~/.gemini",
+      "platform": "any",
+      "presentDirs": [".gemini/config"],
+      "host": "gemini",
+      "expectInstalled": false,
+      "expectServersKey": "mcpServers"
+    },
+    {
+      "name": "gemini is installed from an empty ~/.gemini",
+      "platform": "any",
+      "presentDirs": [".gemini"],
+      "host": "gemini",
+      "expectInstalled": true,
+      "expectConfigSuffix": ".gemini/settings.json",
+      "expectServersKey": "mcpServers"
+    },
+    {
+      "name": "antigravity config path",
+      "platform": "any",
+      "presentDirs": [".gemini/config"],
+      "host": "antigravity",
+      "expectInstalled": true,
+      "expectConfigSuffix": ".gemini/config/mcp_config.json",
+      "expectServersKey": "mcpServers"
+    },
+    {
+      "name": "kiro config path",
+      "platform": "any",
+      "presentDirs": [".kiro"],
+      "host": "kiro",
+      "expectInstalled": true,
+      "expectConfigSuffix": ".kiro/settings/mcp.json",
+      "expectServersKey": "mcpServers"
+    },
+    {
+      "name": "cursor config path",
+      "platform": "any",
+      "presentDirs": [".cursor"],
+      "host": "cursor",
+      "expectInstalled": true,
+      "expectConfigSuffix": ".cursor/mcp.json",
+      "expectServersKey": "mcpServers"
+    },
+    {
+      "name": "codex toml config path",
+      "platform": "any",
+      "presentDirs": [".codex"],
+      "host": "codex",
+      "expectInstalled": true,
+      "expectConfigSuffix": ".codex/config.toml",
+      "expectServersKey": "mcp_servers"
+    },
+    {
+      "name": "claude desktop linux",
+      "platform": "linux",
+      "presentDirs": [".config/Claude"],
+      "host": "claude-desktop",
+      "expectInstalled": true,
+      "expectConfigSuffix": ".config/Claude/claude_desktop_config.json",
+      "expectServersKey": "mcpServers"
+    },
+    {
+      "name": "vscode linux",
+      "platform": "linux",
+      "presentDirs": [".config/Code/User"],
+      "host": "vscode",
+      "expectInstalled": true,
+      "expectConfigSuffix": ".config/Code/User/mcp.json",
+      "expectServersKey": "servers"
+    },
+    {
+      "name": "claude desktop mac",
+      "platform": "darwin",
+      "presentDirs": ["Library/Application Support/Claude"],
+      "host": "claude-desktop",
+      "expectInstalled": true,
+      "expectConfigSuffix": "Library/Application Support/Claude/claude_desktop_config.json",
+      "expectServersKey": "mcpServers"
+    },
+    {
+      "name": "vscode mac",
+      "platform": "darwin",
+      "presentDirs": ["Library/Application Support/Code/User"],
+      "host": "vscode",
+      "expectInstalled": true,
+      "expectConfigSuffix": "Library/Application Support/Code/User/mcp.json",
+      "expectServersKey": "servers"
+    },
+    {
+      "name": "claude desktop windows",
+      "platform": "windows",
+      "env": { "APPDATA": "{home}/AppData/Roaming" },
+      "presentDirs": ["AppData/Roaming/Claude"],
+      "host": "claude-desktop",
+      "expectInstalled": true,
+      "expectConfigSuffix": "AppData/Roaming/Claude/claude_desktop_config.json",
+      "expectServersKey": "mcpServers"
+    },
+    {
+      "name": "vscode windows",
+      "platform": "windows",
+      "env": { "APPDATA": "{home}/AppData/Roaming" },
+      "presentDirs": ["AppData/Roaming/Code/User"],
+      "host": "vscode",
+      "expectInstalled": true,
+      "expectConfigSuffix": "AppData/Roaming/Code/User/mcp.json",
+      "expectServersKey": "servers"
+    }
+  ]
+}

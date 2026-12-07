@@ -105,6 +105,15 @@ function zedDir(ctx: HostContext): string {
  * directory. Without this an Antigravity-only machine looks like an unwired
  * Gemini CLI install.
  */
+/**
+ * Mirror `installer/tasks/mcphost.go` `ClaudeCodeConfigPath`: Claude Code is
+ * present when `~/.claude` exists, or when only `~/.claude.json` does.
+ * `installDir` alone missed the file-only layout.
+ */
+function claudeCodeInstalled(ctx: HostContext): boolean {
+  return existsSync(join(ctx.home, '.claude')) || existsSync(join(ctx.home, '.claude.json'));
+}
+
 function geminiCliInstalled(ctx: HostContext): boolean {
   const dir = join(ctx.home, '.gemini');
   if (!existsSync(dir)) return false;
@@ -136,6 +145,7 @@ const HOSTS: HostDescriptor[] = [
     displayName: 'Claude Code',
     format: 'json',
     installDir: (ctx) => join(ctx.home, '.claude'),
+    isInstalled: claudeCodeInstalled,
     maxConfigBytes: LARGE_MAX_CONFIG_BYTES,
     // Project-scoped `.mcp.json` is out of scope: it belongs to a repository,
     // not to the machine's setup.
@@ -681,14 +691,7 @@ function detectHost(
 ): McpHostWiring {
   const maxBytes = overrideMaxBytes ?? descriptor.maxConfigBytes ?? DEFAULT_MAX_CONFIG_BYTES;
 
-  let installed = false;
-  try {
-    installed = descriptor.isInstalled
-      ? descriptor.isInstalled(ctx)
-      : existsSync(descriptor.installDir(ctx));
-  } catch {
-    installed = false;
-  }
+  const installed = hostInstalled(descriptor, ctx);
 
   let configFound = false;
   let unreadable = false;
@@ -735,12 +738,50 @@ function detectHost(
   };
 }
 
-export function detectHostWiring(options: HostWiringOptions = {}): HostWiringReport {
-  const ctx: HostContext = {
+function hostInstalled(descriptor: HostDescriptor, ctx: HostContext): boolean {
+  try {
+    return descriptor.isInstalled
+      ? descriptor.isInstalled(ctx)
+      : existsSync(descriptor.installDir(ctx));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The config path and server-table key the Go installer writes for one host.
+ * Shared with `installer/tasks/mcphost.go` via
+ * `packages/shared-types/tests/fixtures/mcp-hosts-cases.json`. Empty configPath
+ * means the installer would not detect the host. Windsurf and Zed are
+ * doctor-only and return null.
+ */
+export function installerHostTarget(
+  id: string,
+  options: HostWiringOptions = {},
+): { installed: boolean; configPath: string; serversKey: string } | null {
+  const descriptor = HOSTS.find((h) => h.id === id);
+  if (!descriptor) return null;
+  const ctx = hostContext(options);
+  const installed = hostInstalled(descriptor, ctx);
+  const candidate = descriptor.configFiles(ctx)[0];
+  const serversKey = descriptor.format === 'toml' ? 'mcp_servers' : candidate.servers[0];
+  return {
+    installed,
+    configPath: installed ? candidate.path : '',
+    serversKey,
+  };
+}
+
+function hostContext(options: HostWiringOptions): HostContext {
+  return {
     platform: options.platform ?? platform(),
     home: options.homedir ?? homedir(),
     env: options.env ?? process.env,
   };
+}
+
+export function detectHostWiring(options: HostWiringOptions = {}): HostWiringReport {
+  const ctx = hostContext(options);
   const hosts = HOSTS.map((descriptor) => detectHost(descriptor, ctx, options.maxConfigBytes));
 
   return {
