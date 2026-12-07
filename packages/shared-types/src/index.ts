@@ -194,6 +194,7 @@ export interface PageClos {
 // ── Canvas host ──────────────────────────────────────────────────────────────
 
 export { normalizeCanvasHost, canvasBaseUrl } from './canvas-host.js';
+export { parseNextCanvasLink, CanvasPaginationOffHostError } from './canvas-pagination.js';
 export * from './app-paths.js';
 export { remapLegacyPath } from './legacy-path-remap.js';
 export { legacyEntryRoot, migrateLegacyAppHome, MIGRATION_JOURNAL_FILE } from './app-home-migration.js';

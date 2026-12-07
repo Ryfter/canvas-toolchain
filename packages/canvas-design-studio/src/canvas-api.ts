@@ -1,3 +1,4 @@
+import { parseNextCanvasLink } from '@canvas-toolchain/shared-types';
 import type { CanvasCourse, CanvasPage, InstitutionConfig } from './types.js';
 import type { CanvasAssignment, CanvasAssignmentRaw } from './tools/list-canvas-objects.js';
 
@@ -40,30 +41,6 @@ function joinApiUrl(baseUrl: string, path: string, params?: Record<string, Query
     appendQueryValue(url, key, value);
   }
   return url.toString();
-}
-
-function parseNextLink(linkHeader: string | null): string | undefined {
-  if (!linkHeader) return undefined;
-  const next = linkHeader.split(',').find(part => part.includes('rel="next"'));
-  const match = next?.match(/<([^>]+)>/);
-  return match?.[1];
-}
-
-/** #124: the Authorization header must only ever be sent to the configured
- *  Canvas origin — refuse any Link "next" URL that points anywhere else. */
-function assertSameCanvasOrigin(nextUrl: string, expectedOrigin: string): string {
-  let next: URL;
-  try {
-    next = new URL(nextUrl);
-  } catch {
-    throw new CanvasApiError(0, 'CANVAS_PAGINATION_OFF_HOST',
-      'Canvas returned an unparseable Link "next" URL; refusing to continue pagination.');
-  }
-  if (next.origin !== expectedOrigin) {
-    throw new CanvasApiError(0, 'CANVAS_PAGINATION_OFF_HOST',
-      `Refusing to follow a Link header to ${next.origin}; credentials are only sent to ${expectedOrigin}.`);
-  }
-  return next.toString();
 }
 
 function sleep(ms: number): Promise<void> {
@@ -199,8 +176,7 @@ export class CanvasApiClient {
       const response = await this.fetchWithRetry(nextUrl, { method: 'GET', headers: this.headers() });
       const body = await response.json() as T[];
       all.push(...body);
-      const rawNext = parseNextLink(response.headers.get('link'));
-      nextUrl = rawNext === undefined ? undefined : assertSameCanvasOrigin(rawNext, expectedOrigin);
+      nextUrl = parseNextCanvasLink(response.headers.get('link'), expectedOrigin);
     }
 
     return all;

@@ -230,6 +230,8 @@ Normalization runs on **write and read** in both config surfaces (C&C `setup_can
 `config.ts`), so configs already broken on disk heal without the professor re-running setup.
 Design Studio stores the full origin (`canvasUrl`), C&C stores the bare host (`host`).
 
+**Canvas pagination:** follow `Link: rel="next"` only through `parseNextCanvasLink` (`packages/shared-types/src/canvas-pagination.ts`, copied into `module-contract` so modules do not take a new dependency). The error code is `CANVAS_PAGINATION_OFF_HOST`. A local parser is how a new client shipped without the off-origin refusal. `scripts/check-canvas-pagination.mjs` fails the build on one. The published Announcements bundle keeps its own copy until the next module version, because that artifact is hash-pinned.
+
 Canvas Backup keeps its **own** TOML config and requires `canvas.base_url`, `archive.root`,
 `archive.year`, and `archive.semester` at load time — CLI overrides do not satisfy them, so a
 missing key kills an archive in preflight. `setup_canvas_backup` generates that file at
