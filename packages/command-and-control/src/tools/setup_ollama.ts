@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -196,9 +197,7 @@ export async function setupOllama(input: SetupOllamaInput): Promise<SetupOllamaR
   const home = getCcHomePath();
   mkdirSync(home, { recursive: true });
   const configPath = getOllamaConfigPath();
-  const tmpPath = `${configPath}.tmp`;
-  writeFileSync(tmpPath, JSON.stringify(config, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmpPath, configPath);
+  atomicWriteJson(configPath, config);
 
   const activation = autoActivateProvider('ollama');
 

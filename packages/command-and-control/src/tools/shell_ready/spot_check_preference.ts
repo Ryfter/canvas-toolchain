@@ -1,4 +1,5 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCcHomePath } from '../../kb/config.js';
 import type { SpotCheckPreference, ShellWeekday } from './types.js';
@@ -40,9 +41,6 @@ export function saveSpotCheckPreference(
     updatedAt: new Date().toISOString(),
   };
   const path = getSpotCheckPreferencePath();
-  const tmp = `${path}.${process.pid}.tmp`;
-  writeFileSync(tmp, JSON.stringify(full, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, path);
-  try { chmodSync(path, 0o600); } catch { /* best-effort */ }
+  atomicWriteJson(path, full);
   return full;
 }

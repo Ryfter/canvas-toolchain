@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/module-contract';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Grouping } from '../types.js';
 import { courseDir as dir } from '../ctx.js';
@@ -28,8 +29,6 @@ export function appendGrouping(courseId: string, grouping: Grouping): string {
   }
   mkdirSync(dir(courseId), { recursive: true });
   const p = histPath(courseId);
-  const tmp = `${p}.tmp`;
-  writeFileSync(tmp, JSON.stringify(h, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, p);
+  atomicWriteJson(p, h);
   return p;
 }

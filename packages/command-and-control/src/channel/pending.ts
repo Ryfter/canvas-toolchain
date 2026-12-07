@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCcHomePath } from '../kb/config.js';
 
@@ -28,9 +29,7 @@ export function savePendingRequests(p: PendingRequests): string {
   const home = getCcHomePath();
   mkdirSync(home, { recursive: true });
   const path = getPendingPath();
-  const tmp = `${path}.tmp`;
-  writeFileSync(tmp, JSON.stringify(p, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, path);
+  atomicWriteJson(path, p);
   return path;
 }
 

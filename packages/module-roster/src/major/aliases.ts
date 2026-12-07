@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/module-contract';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** `<dir>/roster-vault/major-aliases.json`. Callers pass the host's secrets root (`ctx.paths.secrets`), beside the vault. */
@@ -18,8 +19,6 @@ export function loadMajorAliases(configDir: string): Record<string, string> {
 export function saveMajorAliases(configDir: string, aliases: Record<string, string>): string {
   const path = majorAliasesPath(configDir);
   mkdirSync(join(configDir, 'roster-vault'), { recursive: true });
-  const tmp = `${path}.tmp`;
-  writeFileSync(tmp, JSON.stringify(aliases, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, path);
+  atomicWriteJson(path, aliases);
   return path;
 }

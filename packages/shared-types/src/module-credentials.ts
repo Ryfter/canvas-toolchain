@@ -30,12 +30,12 @@
  *
  * Scoping, not a security boundary: modules run in-process (spec section 6).
  */
-import { randomBytes } from 'node:crypto';
 import {
-  chmodSync, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync,
+  chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ccSecretsHome, type PathEnv } from './app-paths.js';
+import { atomicWriteJson } from './atomic-write.js';
 import { normalizeCanvasHost } from './canvas-host.js';
 import { ccHome as canvasStoreHome, readCanonicalCanvas } from './canvas-store.js';
 
@@ -208,12 +208,6 @@ function readForWrite(moduleId: string, o?: PathEnv): ModuleCredentialFile {
 }
 
 const POSIX = process.platform !== 'win32';
-const RENAME_ATTEMPTS = 5;
-const RENAME_RETRY_MS = 50;
-
-function sleepSync(ms: number): void {
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-}
 
 /** Owner-only directory; `mode` is ignored for an existing folder, so it is forced. */
 function ensureDir(dir: string): void {
@@ -227,46 +221,13 @@ function ensureDir(dir: string): void {
  * briefly on Windows sharing violations. Errors name the code only.
  */
 function writeModuleFile(moduleId: string, file: ModuleCredentialFile, o?: PathEnv): void {
-  const dir = credentialsDir(o);
-  ensureDir(dir);
-  const path = credentialPath(moduleId, o);
-  const tmp = `${path}.${process.pid}-${randomBytes(6).toString('hex')}.tmp`;
+  ensureDir(credentialsDir(o));
   const body: ModuleCredentialFile = {
     schemaVersion: MODULE_CREDENTIALS_SCHEMA_VERSION,
     share: file.share,
     credentials: file.credentials,
   };
-  try {
-    writeFileSync(tmp, JSON.stringify(body, null, 2), { encoding: 'utf-8', mode: 0o600 });
-    if (POSIX) chmodSync(tmp, 0o600);
-  } catch (err) {
-    try { unlinkSync(tmp); } catch { /* best-effort cleanup */ }
-    throw new Error(`MODULE_CREDENTIALS_WRITE_FAILED: could not write ${path} (${errCode(err)}).`);
-  }
-  for (let attempt = 1; ; attempt++) {
-    try {
-      renameSync(tmp, path);
-      return;
-    } catch (err) {
-      const code = errCode(err);
-      const transient = code === 'EPERM' || code === 'EBUSY';
-      if (!transient || attempt >= RENAME_ATTEMPTS) {
-        try { unlinkSync(tmp); } catch { /* best-effort cleanup */ }
-        throw new Error(
-          transient
-            ? `MODULE_CREDENTIALS_WRITE_BLOCKED: could not replace ${path} (${code}). Another program is ` +
-              'holding the file; close your Canvas tools and retry.'
-            : `MODULE_CREDENTIALS_WRITE_FAILED: could not write ${path} (${code}).`,
-        );
-      }
-      sleepSync(RENAME_RETRY_MS);
-    }
-  }
-}
-
-function errCode(err: unknown): string {
-  const code = (err as NodeJS.ErrnoException | undefined)?.code;
-  return typeof code === 'string' ? code : 'unknown error';
+  atomicWriteJson(credentialPath(moduleId, o), body, { errorCode: 'MODULE_CREDENTIALS_WRITE' });
 }
 
 // ── shared (global) credentials ──────────────────────────────────────────────

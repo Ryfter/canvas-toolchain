@@ -1,4 +1,5 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { legacyEntryRoot } from '@canvas-toolchain/shared-types';
 import { getCcHomePath, getCcSecretsPath } from '../kb/config.js';
@@ -104,12 +105,7 @@ function writeActiveProviderFile(provider: ActiveProvider): string {
   const home = getCcHomePath();
   mkdirSync(home, { recursive: true });
   const configPath = getActiveProviderPath();
-  const tmp = `${configPath}.tmp`;
-  writeFileSync(tmp, JSON.stringify({ provider }, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  // `mode` is ignored when tmp already exists (a tmp left by an interrupted
-  // write), so force it. POSIX only — Windows has no POSIX modes.
-  if (process.platform !== 'win32') chmodSync(tmp, 0o600);
-  renameSync(tmp, configPath);
+  atomicWriteJson(configPath, { provider });
   return configPath;
 }
 
