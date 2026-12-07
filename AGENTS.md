@@ -237,6 +237,8 @@ missing key kills an archive in preflight. `setup_canvas_backup` generates that 
 it: the file sets `token_env = "CANVAS_TOKEN"` and `download_canvas_archive` injects the token
 into the child environment at spawn, keeping the credential in exactly one place on disk.
 
+**Atomic file writes:** secret and config files go through `atomicWriteFile` / `atomicWriteJson` (`packages/shared-types/src/atomic-write.ts`; the same file is copied into `module-contract` and `shared-llm` so those packages do not take a new dependency). A fixed `` `${path}.tmp` `` name collides when two writers run at once, and `writeFileSync`'s mode is ignored when that temp file already exists, so a leftover temp can publish a credential as world-readable. `scripts/check-atomic-writes.mjs` fails the build on a new hand-rolled temp name.
+
 **Sorting rule (three bugs of one class fixed in PR #141):** any comparator over a timestamp
 needs an explicit tie-break, and any sort whose input order comes from `readdirSync` needs a
 total order. Same-millisecond ties made `findMostRecentPrior` return the *oldest* semester and

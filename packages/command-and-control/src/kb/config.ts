@@ -1,4 +1,5 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ccConfigHome, ccDataHome, ccSecretsHome, type PathEnv } from '@canvas-toolchain/shared-types';
 import type { CcConfig } from '../types.js';
@@ -32,11 +33,5 @@ export function loadConfig(): CcConfig {
 export function saveConfig(config: CcConfig): void {
   const home = getCcSecretsPath(); // secrets-class: carries the registry token
   mkdirSync(home, { recursive: true });
-  const configPath = join(home, 'config.json');
-  const tmpPath = `${configPath}.tmp`;
-  writeFileSync(tmpPath, JSON.stringify(config, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  // `mode` is ignored when tmpPath already exists (a tmp left by an interrupted
-  // save), so force it. POSIX only — Windows has no POSIX modes.
-  if (process.platform !== 'win32') chmodSync(tmpPath, 0o600);
-  renameSync(tmpPath, configPath);
+  atomicWriteJson(join(home, 'config.json'), config);
 }

@@ -1,5 +1,8 @@
 import type { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
+export { atomicWriteFile, atomicWriteJson } from './atomic-write.js';
+export type { AtomicWriteOptions } from './atomic-write.js';
+
 /** One MCP tool a module contributes. */
 export interface ModuleTool {
   schema: Tool;

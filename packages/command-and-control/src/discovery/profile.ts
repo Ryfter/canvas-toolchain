@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, statSync } from 'node:fs';
+import { atomicWriteFile } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { getCcHomePath } from '../kb/config.js';
@@ -77,9 +78,7 @@ function renderProfile(p: InstitutionProfile): string {
 
 function atomicWrite(path: string, content: string): void {
   mkdirSync(getCcHomePath(), { recursive: true });
-  const tmp = `${path}.tmp`;
-  writeFileSync(tmp, content, { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, path);
+  atomicWriteFile(path, content);
 }
 
 /** Write the full profile (already-merged) atomically. Returns the path. */
@@ -121,7 +120,5 @@ export function writeClassDelta(courseDir: string, delta: { uses?: string[]; ski
 
   const fmYaml = stringifyYaml(fm).trimEnd();
   const output = `---\n${fmYaml}\n---\n${body.startsWith('\n') ? body : `\n${body}`}`;
-  const tmp = `${cfgPath}.tmp`;
-  writeFileSync(tmp, output, { encoding: 'utf-8' });
-  renameSync(tmp, cfgPath);
+  atomicWriteFile(cfgPath, output, { mode: 0o644 });
 }

@@ -5,7 +5,8 @@
  * Config file: `<configDir>/panopto-vocab.json`; the caller supplies the directory
  * (module: `ctx.paths.config`; C&C workflows: `ccConfigHome()`).
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/module-contract';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export interface PanoptoVocab {
@@ -55,11 +56,7 @@ export function loadPanoptoVocab(configDir: string): PanoptoVocab {
 function saveVocab(configDir: string, vocab: PanoptoVocab): void {
   mkdirSync(configDir, { recursive: true });
   const vocabPath = getVocabPath(configDir);
-  const tmpPath = `${vocabPath}.tmp`;
-  // Atomic write: tmp + rename prevents partial-write corruption on crash.
-  // mode 0o600: shares directory with panopto-config.json (OAuth credentials).
-  writeFileSync(tmpPath, JSON.stringify(vocab, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmpPath, vocabPath);
+  atomicWriteJson(vocabPath, vocab);
 }
 
 export function setupPanoptoVocab(input: SetupPanoptoVocabInput, configDir: string): SetupPanoptoVocabResult {
