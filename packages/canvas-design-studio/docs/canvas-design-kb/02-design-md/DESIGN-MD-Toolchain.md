@@ -221,7 +221,7 @@ placeholder text, and match the callout component specs exactly.
 After AI generates HTML, validate it:
 
 1. **Visually check** — does it match your DESIGN.md visual intent?
-2. **CSS check** — run a quick scan for any disallowed properties (`box-shadow`, `filter`, etc.)
+2. **CSS check** — run a quick scan for any disallowed properties (`filter`, `position: fixed`/`sticky`, and anything this toolchain still avoids such as `box-shadow`)
 3. **Accessibility check** — heading hierarchy correct? All images have `alt`?
 4. **Canvas paste test** — paste into Canvas RCE HTML view, save, and verify nothing was stripped
 

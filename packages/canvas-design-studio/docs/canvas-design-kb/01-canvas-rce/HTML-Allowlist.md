@@ -1,35 +1,37 @@
 # Canvas HTML Editor Allowlist
 
-> **Parent:** [README](../README.md) | **Source:** [Instructure Community — Canvas HTML Editor Allowlist](https://community.instructure.com/en/kb/articles/387066-canvas-html-editor-allowlist) *(verify periodically — updated by Instructure)*
+> **Parent:** [README](../README.md) | **Source:** [Instructure Community: Canvas HTML Editor Allowlist](https://community.instructure.com/en/instructure/kb/articles/387066-canvas-html-editor-allowlist), checked against Instructure's published page on 2026-12-10.
 >
 > **Related:** [RCE Overview](./RCE-Overview.md), [CSS Inline Strategy](./CSS-Inline-Strategy.md)
 
+> **Status of this page.** This is a transcription of Instructure's documentation. We have **not** live-tested the newly allowed items on a real course. Older or self-hosted Canvas instances may lag behind Instructure's page. **This toolchain's own generated pages still avoid the newly allowed properties** (`box-shadow`, `opacity`, `gap`, `transform`, `transition`, `animation`) **until they are verified on a live course.** The validator no longer flags them, but the generators do not emit them.
+
 ---
 
-## Critical Rules
+## Exceptions
 
-1. **All elements allow `style`, `class`, `id`, `title`, `role`, `lang`, `dir`** — these are the "global" attributes
-2. **`<style>` blocks are stripped** — all CSS must be inline via the `style=""` attribute
-3. **`<script>` is stripped** — no JavaScript via RCE
-4. **Event attributes stripped** — `onclick`, `onload`, `oninput`, etc. are all removed
-5. **Only specific CSS properties are allowed** in inline styles — see the allowed properties section below
+- **Pages** remove `object` and `embed`.
+- **Calendar event descriptions** remove `object`, `embed`, `param`, and any `iframe` that is not a Canvas media or app launch path starting with a slash.
+- **Discussion replies** do not allow `id` except on links used for inline media.
+- **Notification emails** keep only basic text formatting.
 
 ---
 
 ## Allowed HTML Tags
 
 ```
-a, acronym, address, area, article, aside, audio, b, bdo, big, blockquote, br,
-caption, cite, code, col, colgroup, dd, del, details, dfn, div, dl, dt, em,
-embed, footer, h2, h3, h4, h5, h6, header, hr, i, img, ins, iframe, kbd,
-legend, li, map, nav, object, ol, p, param, picture, pre, q, ruby, rp, rt,
-samp, section, small, span, strike, strong, sub, summary, sup, table, tbody,
-td, tfoot, th, thead, time, tr, track, tt, u, ul, var, video
+a, abbr, acronym, address, area, article, aside, audio, b, bdo, big, blockquote,
+br, caption, cite, code, col, colgroup, dd, del, details, dfn, div, dl, dt, em,
+embed, figcaption, figure, font, footer, h1, h2, h3, h4, h5, h6, header, hr, i,
+iframe, img, ins, kbd, legend, li, map, mark, nav, object, ol, p, param, picture,
+pre, q, rp, rt, ruby, samp, section, small, source, span, strike, strong, sub,
+summary, sup, table, tbody, td, tfoot, th, thead, time, tr, track, tt, u, ul,
+var, video
 ```
 
-> ⚠️ **Note:** `<h1>` is NOT on the list. Canvas uses H1 for the page title. Use H2–H6 for content hierarchy.
+> **Our own convention, not a Canvas rule:** `<h1>` is on Instructure's list, but Canvas renders the page title as H1, so this toolchain never generates `<h1>` (the validator still flags it). Use H2-H6 for content hierarchy.
 >
-> ⚠️ **Note:** `<figure>` and `<figcaption>` are not officially listed but may pass through. Do not rely on them.
+> `<font>` is marked deprecated by Instructure: do not use it in new content.
 
 ---
 
@@ -40,124 +42,121 @@ annotation, annotation-xml, maction, maligngroup, malignmark, math, menclose,
 merror, mfenced, mfrac, mglyph, mi, mlabeledtr, mlongdiv, mmultiscripts, mn,
 mo, mover, mpadded, mphantom, mprescripts, mroot, mrow, ms, mscarries, mscarry,
 msgroup, msline, mspace, msqrt, msrow, mstack, mstyle, msub, msubsup, msup,
-mtable, mtd, mtext, mtr, munder, munderover, none, semantics, mark
+mtable, mtd, mtext, mtr, munder, munderover, none, semantics
 ```
+
+> **`annotation-xml`:** allowed only with non-HTML encodings. If its `encoding` attribute is `text/html` or `application/xhtml+xml`, the element and everything inside it is removed. Other encodings (MathML-Content, MathML-Presentation, `application/x-tex`) are kept.
 
 ---
 
-## Allowed Attributes by Element
+## Allowed Attributes
 
-| Element | Additional Allowed Attributes |
+**On any element:** `style`, `class`, `id`, `title`, `role`, `lang`, `dir`, any `aria-*` attribute, and any `data-*` attribute.
+
+A few `id` values are not allowed because they conflict with names the browser uses internally, for example `id="body"` or `id="length"`.
+
+### Per-element attributes
+
+| Element | Allowed attribute(s) |
 |---|---|
-| `a` | `href`, `target`, `name` |
+| `a` | `href`, `target`, `name`, `rel`, `download` |
 | `abbr` | `title` |
 | `area` | `alt`, `coords`, `href`, `shape`, `target` |
-| `audio` | `name`, `src`, `muted`, `controls` |
+| `audio` | `name`, `src`, `muted`, `controls`, `allowfullscreen`, `allow`, `poster`, `width`, `height`, `playsinline` |
 | `blockquote` | `cite` |
 | `col` | `span`, `width` |
 | `colgroup` | `span`, `width` |
-| `embed` | `name`, `src`, `type`, `allowfullscreen`, `pluginspage`, `wmode`, `allowscriptaccess`, `width`, `height` |
-| `font` | `face`, `color`, `size` |
-| `img` | `align`, `alt`, `height`, `src`, `title`, `usemap`, `width` |
-| `iframe` | `src`, `width`, `height`, `name`, `align`, `allowfullscreen` |
+| `del` | `cite`, `datetime` |
+| `embed` | `allowfullscreen`, `height`, `name`, `src`, `type`, `width` |
+| `font` | `face`, `color`, `size` (deprecated: do not use in new content) |
+| `img` | `align`, `alt`, `height`, `src`, `title`, `usemap`, `width`, `srcset`, `loading`, `decoding` |
+| `iframe` | `src`, `width`, `height`, `name`, `align`, `allowfullscreen`, `frameborder`, `scrolling`, `sandbox`, `loading`, `allow`, `webkitallowfullscreen`, `mozallowfullscreen` |
+| `ins` | `cite`, `datetime` |
 | `map` | `name` |
-| `object` | `width`, `height`, `style`, `data`, `type`, `classid`, `codebase` |
-| `ol` | `start`, `type` |
+| `object` | `data`, `height`, `type`, `width` |
+| `ol` | `start`, `type`, `reversed` |
 | `param` | `name`, `value` |
 | `q` | `cite` |
 | `source` | `height`, `media`, `sizes`, `src`, `srcset`, `type`, `width` |
-| `table` | `summary`, `width`, `border`, `cellpadding`, `cellspacing`, `center`, `frame`, `rules` |
+| `table` | `summary`, `width`, `border`, `cellpadding`, `cellspacing`, `frame` |
 | `tr` | `align`, `valign`, `dir` |
+| `track` | `default`, `kind`, `label`, `src`, `srclang` |
 | `td` | `abbr`, `axis`, `colspan`, `rowspan`, `width`, `align`, `valign`, `dir` |
-| `th` | `abbr`, `axis`, `colspan`, `rowspan`, `width`, `align`, `valign`, `dir`, `scope` |
+| `th` | `abbr`, `colspan`, `rowspan`, `width`, `align`, `valign`, `dir`, `scope` |
 | `ul` | `type` |
-| `video` | `name`, `src`, `allowfullscreen`, `muted`, `poster`, `width`, `height`, `controls`, `playsinline` |
+| `video` | `name`, `src`, `allowfullscreen`, `muted`, `poster`, `width`, `height`, `controls`, `playsinline`, `allow`, `preload`, `loop` |
 
-**ARIA attributes** (on all elements): `labelledby`, `atomic`, `busy`, `controls`, `describedby`, `disabled`, `dropeffect`, `flowto`, `grabbed`, `haspopup`, `hidden`, `invalid`, `label`, `labelledby`, `live`, `owns`, `relevant`, `autocomplete`, `checked`, `expanded`, `level`, `multiline`, `multiselectable`, `orientation`, `pressed`, `readonly`, `required`, `selected`, `sort`, `valuemax`, `valuemin`, `valuenow`, `valuetext`
+### `data-*` renames
+
+Six attribute names are renamed when content is saved. The value is kept, but the name changes:
+
+| You write | Canvas saves |
+|---|---|
+| `data-url` | `data-custom-url` |
+| `data-method` | `data-custom-method` |
+| `data-remote` | `data-custom-remote` |
+| `data-remove` | `data-custom-remove` |
+| `data-confirm` | `data-custom-confirm` |
+| `data-disable-with` | `data-custom-disable-with` |
+
+### `sandbox` on iframes
+
+Canvas checks each token in a `sandbox` value and removes any it does not recognize. It also removes `allow-top-navigation` and `allow-top-navigation-to-custom-protocols`. These tokens are supported:
+
+`allow-modals`, `allow-orientation-lock`, `allow-pointer-lock`, `allow-popups`, `allow-popups-to-escape-sandbox`, `allow-presentation`, `allow-same-origin`, `allow-scripts`, `allow-storage-access-by-user-activation`, `allow-top-navigation-by-user-activation`, `allow-downloads`, `allow-forms`.
+
+If every token is removed, the attribute stays as `sandbox=""`, the most restrictive setting.
 
 ---
 
 ## Allowed Protocols
 
-| Context | Protocols |
+Canvas checks the beginning of every link, image source, and embed source. Allowed:
+
+| Scheme | Example |
 |---|---|
-| `a href`, `iframe src`, `embed src` | `ftp`, `http`, `https`, `mailto`, `skype` |
-| `img src`, `object data`, `blockquote cite`, `q cite`, `style any` | `http`, `https` |
+| `https:` | `https://www.example.com` |
+| `http:` | `http://www.example.com` |
+| `ftp:` | `ftp://files.example.com/handout.pdf` |
+| `mailto:` | `mailto:teacher@example.com` |
+| `tel:` | `tel:+15551234567` |
+
+**Links that open in a new tab:** if you write `target="_blank"`, Canvas adds `rel="noopener"` when the content is saved.
 
 ---
 
-## Allowed CSS Style Properties (Inline Only)
+## Allowed Style Properties (Inline `style` Attribute)
 
-These can be used in `style=""` attributes. All others are stripped.
+These rules apply to the `style` attribute on an element. Longhand properties are supported wherever the shorthand is listed. For example, `border` includes `border-color`, `border-width`, and `border-top-style`; `font` includes `font-size` and `font-weight`; `background` includes `background-image` and `background-size`.
 
-```
-background
-border
-border-radius
-clear
-color
-cursor
-direction
-display
-flex
-float
-font
-grid
-height
-left
-line-height
-list-style
-margin
-max-height
-max-width
-min-height
-min-width
-overflow
-overflow-x
-overflow-y
-padding
-position
-right
-text-align
-table-layout
-text-decoration
-text-indent
-top
-vertical-align
-visibility
-white-space
-width
-z-index
-zoom
-```
+| Category | Properties |
+|---|---|
+| Layout | `clear`, `display`, `float`, `overflow`, `overflow-x`, `overflow-y`, `position`, `visibility`, `z-index`, `zoom` |
+| Offsets | `bottom`, `left`, `right`, `top` |
+| Size | `aspect-ratio`, `box-sizing`, `height`, `max-height`, `max-width`, `min-height`, `min-width`, `object-fit`, `object-position`, `resize`, `width` |
+| Spacing | `column-gap`, `gap`, `margin`, `padding`, `row-gap` |
+| Text | `color`, `direction`, `font`, `font-feature-settings`, `font-kerning`, `font-optical-sizing`, `font-variant-caps`, `font-variant-ligatures`, `font-variant-numeric`, `letter-spacing`, `line-height`, `text-align`, `text-align-last`, `text-decoration`, `text-indent`, `text-shadow`, `text-transform`, `text-underline-offset`, `unicode-bidi`, `vertical-align`, `word-spacing` |
+| Text flow | `hyphens`, `line-break`, `overflow-wrap`, `tab-size`, `text-combine-upright`, `text-orientation`, `text-overflow`, `white-space`, `word-break`, `word-wrap`, `writing-mode` |
+| Borders and background | `background`, `border`, `border-collapse`, `border-radius`, `border-spacing`, `box-shadow`, `outline`, `outline-offset` |
+| Lists and tables | `caption-side`, `empty-cells`, `list-style`, `table-layout` |
+| Flexbox and grid | `align-content`, `align-items`, `align-self`, `flex`, `grid`, `justify-content`, `justify-items`, `justify-self`, `order`, `place-content`, `place-items`, `place-self` |
+| Multi-column | `column-count`, `column-fill`, `column-rule`, `column-span`, `column-width`, `columns` |
+| Motion | `animation`, `transform`, `transition` |
+| Printing | `break-after`, `break-before`, `break-inside`, `page-break-after`, `page-break-before`, `page-break-inside` |
+| Generated content | `content`, `counter-increment`, `counter-reset`, `quotes` |
+| Interaction | `accent-color`, `appearance`, `caret-color`, `cursor`, `opacity`, `pointer-events`, `user-select` |
 
-### Commonly Desired but NOT Allowed
+### The `position` property
 
-| Property | Status | Workaround |
-|---|---|---|
-| `box-shadow` | ❌ Stripped | Use `border` for visual separation; or use account-level CSS |
-| `border-radius` (complex) | ⚠️ Allowed as shorthand | Simple values work: `border-radius: 8px` |
-| `filter` | ❌ Stripped | None in RCE |
-| `transform` | ❌ Stripped | None in RCE |
-| `transition` / `animation` | ❌ Stripped | None in RCE |
-| `opacity` | ❌ Stripped | Use rgba colors for transparency |
-| `background-image` (data URI) | ⚠️ Partial | Hosted image URLs work |
-| `gap` (flexbox/grid) | ❌ Not listed | Use `margin` on child elements |
-| `calc()` | ⚠️ Mixed | Some instances work, not reliable |
+`position` is allowed only with the values `static`, `relative`, and `absolute`, and the CSS keyword resets (`initial`, `inherit`, `unset`, `revert`, `revert-layer`). **`fixed` and `sticky` are removed for security reasons**, because they allow content to overlay the Canvas interface. The validator flags both.
 
----
+### Not on the list
 
-## Notes on `display`, `flex`, and `grid`
+`filter` (and `backdrop-filter`) does not appear in any category, so treat it as stripped. The validator still flags `filter`. `<style>` blocks and `<script>` tags are also still not supported.
 
-The allowlist includes `display`, `flex`, and `grid` as property names. This means:
+### What this toolchain still avoids
 
-- `display: flex` — **works**
-- `display: grid` — **works**
-- `flex: 1` shorthand — **works** (shorthand)
-- `flex-direction`, `flex-wrap`, `align-items`, `justify-content` — **NOT listed individually** and may be stripped
-- `grid-template-columns`, `grid-gap`, etc. — **NOT listed** and will be stripped
-
-**Practical implication:** Use `display: flex` or `display: grid` for layout, but control spacing with `margin` and `padding` rather than `gap` or `grid-template-*`.
+Allowed by Instructure does not mean verified by us. Until checked on a live course, generated output avoids `box-shadow`, `opacity`, `gap`/`row-gap`/`column-gap`, `transform`, `transition`, and `animation`, and uses the older workarounds (borders, `rgba()` colors, margins). See [CSS Inline Strategy](./CSS-Inline-Strategy.md).
 
 ---
 

@@ -125,7 +125,7 @@ The Go + Fyne installer's "Additional modules" picker screen only *requests* a m
 
 **What it is.** **Canvas Toolchain — Design Studio** (`@canvas-toolchain/canvas-design-studio`, bin `canvas-toolchain-design-studio`; package path `packages/canvas-design-studio`) is the presentation layer. A KB-backed generator of **Canvas-safe HTML**, plus design critique/redesign and interactive widgets.
 
-**Why it was created.** Canvas's RCE sanitizer silently strips `<script>`, `<style>` blocks, custom fonts, transforms, filters, `box-shadow`, and more — so naïve HTML breaks. CDS encapsulates that hard-won expertise into a generator that enforces the rules (inline CSS only, start at H2, use Canvas's built-in grid classes) and ships reusable components, so professors get polished pages that actually render.
+**Why it was created.** Canvas's RCE sanitizer silently strips `<script>`, `<style>` blocks, custom fonts, filters, fixed/sticky positioning, and more — so naïve HTML breaks. CDS encapsulates that hard-won expertise into a generator that enforces the rules (inline CSS only, start at H2, use Canvas's built-in grid classes) and ships reusable components, so professors get polished pages that actually render.
 
 **What it does.** Generates pages/weeks/whole courses from briefs or markdown, validates against Canvas RCE + WCAG 2.1 AA, critiques and redesigns existing HTML, manages a teaching-philosophy KB and student personas, and renders embeddable widgets.
 

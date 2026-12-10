@@ -58,13 +58,13 @@ The KB is in `docs/canvas-design-kb/`. Key files to read before doing Canvas-rel
 
 ## Hard Rules for Canvas HTML Generation
 
-These are non-negotiable constraints sourced from the Canvas RCE sanitizer. Violating them produces broken output.
+These are non-negotiable constraints sourced from the Canvas RCE sanitizer and Instructure's allowlist. Violating them produces broken output.
 
 1. **No `<style>` blocks** — all CSS must be inline `style=""` attributes
 2. **No `<script>` tags** — no JavaScript
-3. **No `box-shadow`** — stripped by Canvas
-4. **No `filter`, `transform`, `transition`, `animation`, `opacity`** — all stripped
-5. **No `gap`** in flex/grid — use `margin` on children OR use Canvas's built-in grid classes
+3. **No `filter`** — not on Instructure's allowlist, stripped by Canvas; also **no `position: fixed` or `position: sticky`** (removed for security; `static`, `relative`, `absolute` are fine)
+4. **Avoid `box-shadow`, `transform`, `transition`, `animation`, `opacity`** — Instructure's published allowlist (checked 2026-12-10) now permits them, but they are not yet verified on a live course, so generated output must not use them (use borders and `rgba()` colors)
+5. **Avoid `gap`** in flex/grid (allowed per Instructure, same caveat) — use `margin` on children OR use Canvas's built-in grid classes
 6. **No `<h1>`** in body HTML — Canvas uses H1 for the page title; start at H2
 7. **No `@font-face` or `@import`** — use `Lato, sans-serif`
 8. **No event attributes** (`onclick`, `onload`, etc.)

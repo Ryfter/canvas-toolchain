@@ -18,13 +18,13 @@ Related: [RCE Overview](RCE-Overview.md), [HTML Allowlist](HTML-Allowlist.md), [
 - Complex interactivity requires admin-level JS injection via Theme Editor
 - LTI tools can embed interactive iframes
 
-### 3. No `box-shadow`
-**Impact:** Cards can't have soft drop shadows.
-**Workaround:** Use `border` for visual separation. A subtle `border: 1px solid rgba(0,0,0,0.12)` provides visual card separation without shadows.
+### 3. `box-shadow` (now allowed, not yet verified by us)
+**Status:** Instructure's published allowlist (checked 2026-12-10) lists `box-shadow`, but we have not live-tested it and older or self-hosted instances may still strip it. Generated pages still avoid it.
+**Safe approach:** Use `border` for visual separation. A subtle `border: 1px solid rgba(0,0,0,0.12)` provides visual card separation without shadows.
 
-### 4. No `gap` in Flex/Grid
-**Impact:** Flexbox/grid spacing requires workarounds.
-**Workaround Option A (best):** Use Canvas's built-in responsive grid system — no gap needed:
+### 4. `gap` in Flex/Grid (now allowed, not yet verified by us)
+**Status:** `gap`, `row-gap` and `column-gap` are on Instructure's published allowlist (checked 2026-12-10) but not live-tested by us. Generated pages still use the approaches below.
+**Option A (best):** Use Canvas's built-in responsive grid system, no gap needed:
 ```html
 <div class="content-box">
   <div class="grid-row">
@@ -34,7 +34,7 @@ Related: [RCE Overview](RCE-Overview.md), [HTML Allowlist](HTML-Allowlist.md), [
 </div>
 ```
 
-**Workaround Option B:** Use `margin` on child elements with flex:
+**Option B:** Use `margin` on child elements with flex:
 ```html
 <div style="display: flex; flex-wrap: wrap;">
   <div style="flex: 1; margin: 0 12px 12px 0;">Item</div>
@@ -52,15 +52,15 @@ See [Canvas Built-In CSS Classes](Canvas-Built-In-CSS-Classes.md) for full grid 
 - Safe web fonts: `Georgia`, `Times New Roman` (serif); `Arial`, `Helvetica`, `Verdana` (sans-serif)
 - Canvas itself uses Lato (loaded via theme) — `font-family: Lato, sans-serif` may work in many instances
 
-### 6. `<h1>` is Not Allowed
-**Impact:** Cannot use H1 in page body content.
+### 6. Avoid `<h1>` (our convention)
+**Impact:** `<h1>` is on Instructure's tag list, but this toolchain does not use it in page body content and the validator flags it.
 **Reason:** Canvas reserves H1 for the page title (the "Title" field at the top of every page).
 **Workaround:** Use H2 as your top-level heading in content. This is actually correct semantic practice — the page title is H1, content headings should start at H2.
 
 ### 7. Iframes Have Limited Attribute Support
-**Allowed:** `src`, `width`, `height`, `name`, `align`, `allowfullscreen`
-**NOT allowed:** `title` (accessibility concern — report this as a gap), `sandbox`, `loading`
-**Workaround:** Add `aria-label` to the iframe via the `aria-label` global attribute for accessibility.
+**Allowed:** `src`, `width`, `height`, `name`, `align`, `allowfullscreen`, `frameborder`, `scrolling`, `sandbox`, `loading`, `allow`, `webkitallowfullscreen`, `mozallowfullscreen`, plus the global attributes (including `title` and `aria-*`)
+**Note:** `sandbox` tokens are filtered, and `allow-top-navigation` is always removed. See [HTML Allowlist](HTML-Allowlist.md).
+**Accessibility:** Always give iframes a descriptive `title`.
 
 ### 8. Content Stripped on API Re-Save
 **Impact:** If you programmatically update a page via the Canvas API, the content is sanitized again on save. Any non-compliant HTML may be stripped.
@@ -97,7 +97,7 @@ Canvas strips JS, but the HTML5 `<details>` / `<summary>` elements work natively
 </details>
 ```
 
-> ⚠️ `<details>` / `<summary>` are not on the official allowlist but typically pass through. Mark as "use with awareness" — could be stripped in future updates.
+> `<details>` and `<summary>` are on Instructure's published tag list. They work without JavaScript; still check the rendering in your Canvas instance.
 
 ### Tabs Without JavaScript
 
@@ -135,7 +135,7 @@ Alternative: Use a visible horizontal nav bar as visual "tabs" with anchor links
 
 Consider requesting admin-level CSS/JS injection when you need:
 - Consistent institution branding across all courses
-- Box shadows, animations, or other stripped properties
+- Properties not on the allowlist (for example `filter`), or older instances that still strip properties Instructure now allows
 - Custom web fonts
 - Account-wide navigation or header/footer elements
 - JavaScript-powered interactivity (tabs, carousels, etc.)

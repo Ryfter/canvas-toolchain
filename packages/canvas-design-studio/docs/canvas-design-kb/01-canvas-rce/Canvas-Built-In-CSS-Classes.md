@@ -11,7 +11,7 @@ Related: [HTML Allowlist](HTML-Allowlist.md), [CSS Inline Strategy](CSS-Inline-S
 
 ## Why This Matters
 
-The Canvas RCE strips `<style>` blocks and disallows many CSS properties like `box-shadow`, `gap`, and `transition`. But Canvas ships with its own internal stylesheet that exposes **reusable utility classes** you can reference via `class=""` attributes in the RCE HTML.
+The Canvas RCE strips `<style>` blocks and `<script>` tags, and only keeps inline CSS properties on Instructure's [allowlist](./HTML-Allowlist.md) (this toolchain still avoids `box-shadow`, `gap` and `transition` until they are verified on a live course). But Canvas ships with its own internal stylesheet that exposes **reusable utility classes** you can reference via `class=""` attributes in the RCE HTML.
 
 This means you can use these classes without admin access or Theme Editor changes. They work in ordinary Canvas courses for ordinary instructors.
 
