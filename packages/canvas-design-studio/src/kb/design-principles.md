@@ -34,7 +34,8 @@
 ## Canvas Constraints
 - Max content width: 860px; effective column width ~680px with sidebar
 - All CSS must be inline in style="" attributes — no <style> blocks
-- Forbidden: box-shadow, gap, opacity, transform, transition, animation, filter
+- Forbidden: filter, position fixed/sticky (Canvas strips them)
+- Avoid (allowed per Instructure, not yet live-verified here): box-shadow, gap, opacity, transform, transition, animation
 - No <h1> — Canvas reserves it for the page title; always start at H2
 - Use col-xs-12 col-md-6 (or col-md-8/col-md-4) for responsive columns
 

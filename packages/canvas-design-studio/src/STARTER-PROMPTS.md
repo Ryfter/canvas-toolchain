@@ -91,7 +91,7 @@ Read docs/canvas-design-kb/01-canvas-rce/HTML-Allowlist.md and
 docs/canvas-design-kb/06-accessibility/Accessibility-Overview.md.
 
 Review the HTML in [FILE PATH] and check:
-1. Any disallowed CSS properties (box-shadow, filter, transform, etc.)
+1. Any disallowed CSS properties (filter, position: fixed/sticky, etc.)
 2. Any <style> blocks or <script> tags
 3. Any <h1> elements in body content
 4. Images missing alt attributes

@@ -130,9 +130,9 @@ Every renderer follows these rules (sourced from `CLAUDE.md` hard rules and `doc
 |---|---|
 | No `<style>` blocks | Canvas RCE strips them on save |
 | No `<script>` tags | Canvas RCE strips them |
-| No `box-shadow` | Stripped by Canvas sanitizer |
-| No `opacity` | Stripped — use `rgba()` for transparency instead |
-| No `gap` in flex/grid | Use `margin` on children instead |
+| Avoid `box-shadow` | Allowed per Instructure's published allowlist but not yet live-verified; generated output avoids it |
+| Avoid `opacity` | Same caveat — use `rgba()` for transparency instead |
+| Avoid `gap` in flex/grid | Same caveat — use `margin` on children instead |
 | No `<h1>` | Canvas uses H1 for the page title; body content starts at H2 |
 | Font: `Lato, sans-serif` | Canvas's built-in font; consistent across all pages |
 | `border-radius` is allowed | Used freely for rounded cards |

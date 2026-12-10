@@ -20,39 +20,14 @@ const RULES: Array<{ name: string; pattern: RegExp; message: string }> = [
     message: 'No <script> tags — JavaScript is not allowed in Canvas RCE',
   },
   {
-    name: 'no-box-shadow',
-    pattern: /box-shadow\s*:/i,
-    message: 'No box-shadow — stripped by Canvas sanitizer',
-  },
-  {
-    name: 'no-gap-property',
-    pattern: /(?:^|;|\s)gap\s*:/i,
-    message: 'No gap property in flex/grid — use margin on children instead',
-  },
-  {
-    name: 'no-opacity-property',
-    pattern: /(?:^|[;"\s])opacity\s*:/i,
-    message: 'No opacity property — use rgba() color values instead',
-  },
-  {
     name: 'no-filter',
-    pattern: /(?:^|;|\s)filter\s*:/i,
+    pattern: /(?<![a-z-])filter\s*:/i,
     message: 'No filter property — stripped by Canvas sanitizer',
   },
   {
-    name: 'no-transform',
-    pattern: /(?<![a-z-])transform\s*:/i,
-    message: 'No transform property — stripped by Canvas sanitizer (text-transform is allowed)',
-  },
-  {
-    name: 'no-transition',
-    pattern: /(?:^|;|\s)transition\s*:/i,
-    message: 'No transition property — stripped by Canvas sanitizer',
-  },
-  {
-    name: 'no-animation',
-    pattern: /(?:^|;|\s)animation\s*:/i,
-    message: 'No animation property — stripped by Canvas sanitizer',
+    name: 'no-position-fixed-sticky',
+    pattern: /(?<![a-z-])position\s*:\s*(?:fixed|sticky)\b/i,
+    message: 'No position: fixed or sticky — removed by Canvas for security (static, relative, absolute are allowed)',
   },
   {
     name: 'no-h1',

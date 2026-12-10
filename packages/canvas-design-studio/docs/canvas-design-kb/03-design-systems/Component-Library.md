@@ -186,7 +186,7 @@ Horizontal course navigation bar. Active link in primary color, others neutral.
 </div>
 ```
 
-> **Note:** `gap` in a `flex` container is not reliably allowed. Use this pattern instead — remove the `gap: 6px` and add `margin-right: 6px` to each `<a>` if links are wrapping incorrectly.
+> **Note:** `gap` is now on Instructure's published allowlist but is not yet live-verified by this toolchain (generated pages avoid it). If it is stripped on your instance, remove `gap: 6px` and add `margin-right: 6px` to each `<a>` instead.
 
 ---
 
@@ -247,7 +247,7 @@ Horizontal course navigation bar. Active link in primary color, others neutral.
 
 ## 9. Accordion (details/summary)
 
-Native HTML5 — no JavaScript required. Canvas typically allows these tags even though they're not on the official allowlist.
+Native HTML5 — no JavaScript required. Both tags are on Instructure's published allowlist.
 
 ```html
 <details style="border: 1px solid #e0e0d8; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px;">
@@ -260,7 +260,7 @@ Native HTML5 — no JavaScript required. Canvas typically allows these tags even
 </details>
 ```
 
-> ⚠️ Use with awareness — `<details>` is not on the official allowlist. Test before deploying.
+> `<details>` and `<summary>` are on the published allowlist. Still preview on your own Canvas instance before deploying.
 
 ---
 

@@ -52,24 +52,20 @@ This is non-negotiable at the page level unless your institution has a Canvas ad
   .my-card { border-radius: 8px; }
 </style>
 
-<!-- STRIPPED: box-shadow -->
-<div style="box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+<!-- STRIPPED: filter (not on Instructure's allowlist) -->
+<div style="filter: blur(2px);">
 
-<!-- STRIPPED: transform -->
-<div style="transform: rotate(3deg);">
-
-<!-- STRIPPED: transition -->
-<div style="transition: all 0.3s ease;">
-
-<!-- STRIPPED: gap (use margin instead) -->
-<div style="display: flex; gap: 16px;">
+<!-- REMOVED: position fixed / sticky (security) -->
+<div style="position: fixed; top: 0;">
 ```
+
+> **Newly allowed, not yet verified by us.** Instructure's [published allowlist](./HTML-Allowlist.md) (checked 2026-12-10) now lists `box-shadow`, `opacity`, `gap`, `transform`, `transition` and `animation`. We have not live-tested them, so this toolchain's generated pages still avoid them and use the techniques below. You may use them in hand-written content, but test on your own Canvas instance first.
 
 ---
 
 ## Color Strategy
 
-Since `opacity` is stripped, use **RGBA colors** for semi-transparent effects:
+Generated pages use **RGBA colors** for semi-transparency rather than `opacity` (which Instructure now lists as allowed but we have not live-verified):
 
 ```html
 <!-- Semi-transparent background -->
@@ -81,9 +77,9 @@ Since `opacity` is stripped, use **RGBA colors** for semi-transparent effects:
 
 ---
 
-## Flex Layout Without `gap`
+## Flex Layout Without `gap` (our default)
 
-Since `gap` isn't reliable, use negative margins on the parent + margins on children:
+`gap` is now on Instructure's allowlist but is not yet live-verified by us, so generated pages use negative margins on the parent + margins on children:
 
 ```html
 <!-- Flex grid with spacing -->
@@ -144,18 +140,18 @@ See [Canvas Theme Editor](../04-tools/Canvas-Theme-Editor.md) for details.
 | `margin` / `padding` | ✅ | All variants |
 | `max-width` / `min-width` | ✅ | Responsive containment |
 | `overflow` | ✅ | Useful for layout containment |
-| `position` | ✅ | `relative`, `absolute` work |
+| `position` | ✅ | `static`, `relative`, `absolute` work; `fixed` and `sticky` are removed |
 | `text-align` | ✅ | |
 | `text-decoration` | ✅ | |
 | `vertical-align` | ✅ | |
 | `z-index` | ✅ | |
-| `box-shadow` | ❌ | Stripped |
-| `filter` | ❌ | Stripped |
-| `transform` | ❌ | Stripped |
-| `transition` | ❌ | Stripped |
-| `animation` | ❌ | Stripped |
-| `opacity` | ❌ | Use `rgba()` colors instead |
-| `gap` | ❌ | Use `margin` on children |
+| `box-shadow` | ⚠️ | Allowed per Instructure; not live-verified, generators avoid it |
+| `filter` | ❌ | Not on the allowlist; stripped |
+| `transform` | ⚠️ | Allowed per Instructure; not live-verified, generators avoid it |
+| `transition` | ⚠️ | Allowed per Instructure; not live-verified, generators avoid it |
+| `animation` | ⚠️ | Allowed per Instructure; not live-verified, generators avoid it |
+| `opacity` | ⚠️ | Allowed per Instructure; generators use `rgba()` instead |
+| `gap` | ⚠️ | Allowed per Instructure; generators use `margin` on children |
 
 ---
 

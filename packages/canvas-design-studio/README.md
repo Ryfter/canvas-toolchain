@@ -182,10 +182,9 @@ The validator and generator both enforce Canvas RCE constraints:
 |---|---|
 | `<style>` blocks | Canvas strips them — use inline `style=""` |
 | `<script>` | Not permitted in Canvas RCE |
-| `box-shadow` | Stripped by sanitizer |
-| `opacity` | Stripped — use `rgba()` instead |
-| `gap` | Stripped in flex/grid — use `margin` on children |
-| `filter`, `transform`, `transition`, `animation` | All stripped |
+| `filter` | Not on Instructure's allowlist; stripped |
+| `position: fixed`, `position: sticky` | Removed by Canvas for security |
+| `box-shadow`, `opacity`, `gap`, `transform`, `transition`, `animation` | Now allowed by Instructure's published allowlist (checked 2026-12-10) but not yet live-verified, so generated pages avoid them (use borders, `rgba()` and `margin`). The validator does not flag them |
 | `<h1>` | Reserved for Canvas page title |
 | `<img>` without `alt` | Accessibility violation |
 
