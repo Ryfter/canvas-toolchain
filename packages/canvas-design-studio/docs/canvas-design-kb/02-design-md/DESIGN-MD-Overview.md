@@ -84,8 +84,8 @@ starts at H2 (Canvas reserves H1 for the page title). Minimum body text is
 ## Components
 
 Cards use a 1px neutral border with 8px border-radius. Background is white on
-a light gray (#F5F5F5) page background. Never use box-shadow (not allowed by
-Canvas RCE sanitizer).
+a light gray (#F5F5F5) page background. Avoid box-shadow (Instructure's allowlist now permits it, but it is not yet
+live-verified by this toolchain).
 ```
 
 ---

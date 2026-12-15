@@ -153,15 +153,15 @@ Clicking the link opens ChatGPT with the error context pre-filled. If you use a 
 
 ### Disallowed CSS Property
 
-**Symptom:** Validator flags `box-shadow`, `opacity`, `gap`, `filter`, `transform`, `transition`, or `animation`.
+**Symptom:** Validator flags `filter` or `position: fixed` / `position: sticky`.
 
-**Cause:** Canvas's HTML sanitizer strips these properties.
+**Cause:** `filter` is not on Instructure's HTML allowlist, and `fixed` / `sticky` positions are removed by Canvas for security.
 
 **Fix:** Remove or replace:
-- `box-shadow` → use `border` instead
-- `opacity` → use `rgba()` color with alpha instead
-- `gap` in flex/grid → use `margin` on child elements instead
-- `filter`, `transform`, `transition`, `animation` → remove entirely
+- `filter` → remove entirely
+- `position: fixed` / `sticky` → use `static`, `relative` or `absolute`
+
+**Note:** `box-shadow`, `opacity`, `gap`, `transform`, `transition` and `animation` are now allowed by Instructure's published allowlist and the validator no longer flags them. Generated pages still avoid them until verified on a live course (use `border`, `rgba()` colors and `margin` on children).
 - `@font-face`, `@import` → remove; use `Lato, sans-serif` as the font stack
 
 ---

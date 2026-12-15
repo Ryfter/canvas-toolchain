@@ -163,7 +163,8 @@ Describes how visual hierarchy is conveyed without shadows.
 ```markdown
 ## Elevation & Depth
 
-**Canvas constraint:** `box-shadow` is not allowed in the RCE. Depth is
+**Canvas constraint:** `box-shadow` is allowed per Instructure's published allowlist but not yet
+live-verified by this toolchain, so generated pages avoid it. Depth is
 conveyed through:
 
 - **Background contrast:** Cards use white (#FFFFFF) on a light gray
@@ -222,8 +223,8 @@ Tool-specific guidance for AI agents. This is where you document Canvas-specific
 **Canvas RCE constraints (hard rules — do not violate):**
 - No `<style>` blocks — all CSS must be inline
 - No `<script>` tags
-- No `box-shadow`, `filter`, `transform`, `transition`, `animation`, `opacity`
-- No `gap` in flex/grid — use `margin` on children
+- No `filter` (not on the allowlist) and no `position: fixed` or `sticky` (removed by Canvas)
+- Avoid `box-shadow`, `transform`, `transition`, `animation`, `opacity`, `gap` (allowed per Instructure, not yet live-verified; use borders, `rgba()` colors and `margin` on children)
 - No `<h1>` — page title uses H1; start content headings at H2
 - No `@font-face` or `@import` — use web-safe fonts or Lato
 - No JavaScript event attributes (onclick, onload, etc.)

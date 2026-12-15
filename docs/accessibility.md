@@ -313,7 +313,7 @@ an error (not just a warning) — `validate_canvas_html` reports `isError: true`
 `src` looks decorative.)
 
 This rule lives alongside the Canvas sanitizer constraints (no `<style>`, `<script>`,
-`box-shadow`, etc.) in `validate.ts`.
+`filter`, `position: fixed`, etc.) in `validate.ts`.
 
 ---
 

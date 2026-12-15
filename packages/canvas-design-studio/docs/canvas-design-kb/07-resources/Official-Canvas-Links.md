@@ -9,7 +9,7 @@ This file keeps production-facing references for Canvas Design Studio. Inspirati
 | Resource | URL |
 |---|---|
 | Canvas Instructor Guide | https://community.canvaslms.com/t5/Instructor-Guide/tkb-p/Instructor |
-| Canvas HTML Editor Allowlist | https://community.instructure.com/en/kb/articles/387066-canvas-html-editor-allowlist |
+| Canvas HTML Editor Allowlist | https://community.instructure.com/en/instructure/kb/articles/387066-canvas-html-editor-allowlist |
 | HTML view in the Rich Content Editor | https://community.instructure.com/t5/Canvas-Basics-Guide/How-do-I-use-the-HTML-view-in-the-Rich-Content-Editor/ta-p/618225 |
 | Canvas Course Accessibility Checklist | https://community.instructure.com/en/kb/articles/529364-canvas-course-accessibility-checklist |
 | Canvas Theme Editor Components | https://community.instructure.com/en/kb/articles/387083-canvas-theme-editor-components |

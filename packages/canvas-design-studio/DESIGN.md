@@ -197,7 +197,7 @@ The palette is anchored by University's institutional blue (primary) with warm n
 - **Text-primary (#1A1A1A):** Near-black body text. Softer than pure black on screens.
 - **Semantic pairs:** Info (blue), success (green), warning (amber), danger (red). Always used as a light background + darker text/border pair. Never swap the pair.
 
-**Canvas constraint:** `box-shadow` is not allowed in the RCE. Depth is achieved through background contrast (white card on neutral page) and border outlines only.
+**Canvas constraint:** `box-shadow` is allowed per Instructure's published allowlist but not yet live-verified by this toolchain, so generated pages avoid it. Depth is achieved through background contrast (white card on neutral page) and border outlines only.
 
 ## Typography
 
@@ -219,7 +219,7 @@ Canvas page content renders inside a ~860px max-width content area on desktop. P
 
 ## Elevation & Depth
 
-No `box-shadow` in Canvas RCE. Depth through:
+Avoid `box-shadow` (allowed per Instructure, not yet live-verified here). Depth through:
 - **Background contrast:** White (#ffffff) cards on neutral (#F4F3EF) background
 - **Border:** 1px solid #e0e0d8 outlines on cards
 - **Color fill:** Hero banners use full primary gradient for top-of-page visual weight
@@ -256,9 +256,9 @@ No `box-shadow` in Canvas RCE. Depth through:
 
 1. No `<style>` blocks — all CSS must be `style=""` inline attributes
 2. No `<script>` tags — no JavaScript of any kind
-3. No `box-shadow` — stripped by Canvas sanitizer
-4. No `filter`, `transform`, `transition`, `animation`, `opacity` — all stripped
-5. No `gap` in flex/grid — use `margin` on children OR use Canvas built-in grid classes
+3. No `filter` (not on the allowlist) and no `position: fixed` or `sticky` (removed by Canvas)
+4. Avoid `box-shadow`, `transform`, `transition`, `animation`, `opacity` — allowed per Instructure's published allowlist but not yet live-verified here
+5. Avoid `gap` in flex/grid for the same reason — use `margin` on children OR use Canvas built-in grid classes
 6. No `<h1>` in body HTML — Canvas uses H1 for the page title
 7. No `@font-face` or `@import` — declare `Lato, sans-serif` and nothing else
 8. No event attributes (`onclick`, `onload`, `onmouseover`, etc.) — all stripped

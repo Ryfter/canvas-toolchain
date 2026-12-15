@@ -15,9 +15,9 @@ Canvas Design Studio does not require Theme Editor access. Generated pages shoul
 
 | Feature | In normal RCE content | With admin theme CSS/JS |
 |---|---|---|
-| `box-shadow` | Stripped | Possible through a class |
+| `box-shadow` | Allowed per Instructure's published allowlist (not live-verified by us) | Possible through a class |
 | Web fonts | Stripped if loaded from content | Possible globally |
-| CSS animations | Stripped | Possible through a class |
+| CSS animations | Allowed per Instructure's published allowlist (not live-verified by us); `@keyframes` still needs a `<style>` block, which is stripped | Possible through a class |
 | JavaScript interactions | Stripped | Possible globally |
 | Institution-wide utility classes | Only built-in Canvas classes | Possible if admins add them |
 

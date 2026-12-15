@@ -2,6 +2,13 @@
 
 Parent: [Canvas Design Knowledge Base](../README.md) | [KB Overview](KB-Overview.md)
 
+## 2026-12-10 - Canvas HTML Allowlist Refresh (#269)
+
+- Rewrote [HTML Allowlist](../01-canvas-rce/HTML-Allowlist.md) to match Instructure's published page (https://community.instructure.com/en/instructure/kb/articles/387066-canvas-html-editor-allowlist), checked 2026-12-10: full tag list (now including `figure`, `figcaption`, `header`, `footer`, `section`, `font`), MathML note, global attributes, per-element attributes, `data-*` renames, `sandbox` tokens, protocols, style-property categories, the `position` rule and the page-type exceptions.
+- Instructure now lists `box-shadow`, `opacity`, `gap`, `transform`, `transition` and `animation` as allowed, and removes `position: fixed` and `sticky`. `filter` and `<style>` blocks are still not supported.
+- This is Instructure's documentation, not something we have live-tested; older or self-hosted instances may lag. Generated pages still avoid the newly allowed properties until verified on a live course.
+- The validator no longer flags the newly allowed properties and now flags `position: fixed` / `sticky`. Updated the pages that stated the old rules ([CSS Inline Strategy](../01-canvas-rce/CSS-Inline-Strategy.md), [RCE Limitations and Workarounds](../01-canvas-rce/RCE-Limitations-and-Workarounds.md), the DESIGN.md pages, the Component Library and others).
+
 ## 2026-05-10 - Public Documentation Cleanup
 
 - Removed production guidance for the third-party Canvas design add-on and deleted those 04-tools pages.

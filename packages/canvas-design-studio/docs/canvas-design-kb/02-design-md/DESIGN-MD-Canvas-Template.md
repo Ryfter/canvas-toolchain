@@ -123,7 +123,7 @@ components:
     fontWeight: "500"
   nav-bar:
     display: flex
-    gap: use margin
+    gap: use margin  # allowed per Instructure, unverified here; generators avoid it
     background: "{colors.neutral}"
     borderRadius: "{rounded.md}"
     padding: "6px"
@@ -164,7 +164,7 @@ neutral backgrounds and semantic accent colors for alerts and status indicators.
 - **Semantic colors:** Info (blue), success (green), warning (amber), danger
   (red) — always used as pairs (light bg + darker border/text).
 
-**Canvas constraint:** `box-shadow` is not allowed. Depth is achieved
+**Canvas constraint:** `box-shadow` is allowed per Instructure but not yet live-verified here, so we avoid it. Depth is achieved
 through background contrast (white card on neutral page) and border outlines.
 
 ## Typography
@@ -206,7 +206,7 @@ should wrap to single column on narrow viewports.
 
 ## Elevation & Depth
 
-No `box-shadow` allowed in Canvas RCE. Depth through:
+Avoid `box-shadow` (allowed per Instructure's allowlist, not yet live-verified by this toolchain). Depth through:
 - **Background contrast:** White cards on `#F4F3EF` neutral background
 - **Border:** `1px solid #e0e0d8` on cards
 - **Color weight:** Hero banners use full primary color fill for visual hierarchy
@@ -258,9 +258,9 @@ Colors: green (complete), blue (activity type), amber (quiz/assessment), red (du
 
 1. No `<style>` blocks — all CSS must be `style=""` inline attributes
 2. No `<script>` tags — no JavaScript
-3. No `box-shadow` — stripped by Canvas sanitizer
-4. No `filter`, `transform`, `transition`, `animation`, `opacity` — all stripped
-5. No `gap` in flex/grid — use `margin` on children instead
+3. No `filter` (not on the allowlist) and no `position: fixed` or `sticky` (removed by Canvas)
+4. Avoid `box-shadow`, `transform`, `transition`, `animation`, `opacity` — allowed per Instructure's published allowlist but not yet live-verified here
+5. Avoid `gap` in flex/grid for the same reason — use `margin` on children instead
 6. No `<h1>` in body HTML — Canvas uses H1 for the page title
 7. No `@font-face` or `@import` — use `Lato, sans-serif`
 8. No event attributes (onclick, onload, etc.)
