@@ -8,15 +8,15 @@ Read this before touching anything. Claude-focused guidance also lives in `CLAUD
 
 **Command & Control** (`@canvas-toolchain/command-and-control`) is an MCP server that acts as a unified entry point for the professor toolset. It imports Curriculum Intelligence and Canvas Design Studio as npm dependencies, reaches Canvas Backup through its Python CLI, re-exposes selected domain tools with task-category annotations, adds high-level workflow tools, and routes LLM calls to Anthropic or Ollama based on config.
 
-**Stack:** Node.js 20+, TypeScript ESM (`"type": "module"`), `@modelcontextprotocol/sdk`, `@canvas-toolchain/curriculum-intelligence` (local file dep at `../Curriculum-Intelligence`), `@canvas-toolchain/canvas-design-studio` (local file dep at `../canvas-design-studio`).
+**Stack:** Node.js 20+, TypeScript ESM (`"type": "module"`), `@modelcontextprotocol/sdk`, workspace packages `@canvas-toolchain/curriculum-intelligence` and `@canvas-toolchain/canvas-design-studio`.
 
-**This is not a web app. There is no frontend, no database, no HTTP server.**
+**This is not a web app and it has no database.** The only HTTP server is the read-only local dashboard (`open_dashboard`).
 
 ---
 
-## Current state: v1.0.0 — COMPLETE
+## Current state
 
-All tools implemented and tested.
+Release status lives in the repo-root `AGENTS.md`. The professor-facing tool list is generated from `src/surface/registry.ts` (see `skills/index.md`). The tree below is a source map, not a complete catalog.
 
 **Run tests:** `npm test`
 **Build:** `npm run build`
@@ -55,8 +55,7 @@ src/
   tools/
     setup_cc.ts             ← configure providers, models, routing
     get_cc_status.ts        ← health snapshot
-    setup_panopto.ts        ← configure Panopto domain + OAuth credentials → panopto-config.json
-    setup_panopto_vocab.ts  ← manage panopto-vocab.json (filler words + corrections)
+    # Panopto setup moved to packages/module-video/src/panopto/ (setup.ts, vocab.ts)
     workflows/
       analyze_course.ts     ← ingest → score → recommend
       plan_next_semester.ts ← shell → calendar → shift → outline
@@ -115,7 +114,7 @@ The update-course-materials report shape is tracked in `docs/superpowers/plans/2
 
 ### CI pass-through tools (27)
 
-All 27 Curriculum Intelligence tools re-registered verbatim. See `src/passthrough/ci_tools.ts` for the complete list. Source schemas: `D:\Dev\Curriculum-Intelligence\src\index.ts`.
+All 27 Curriculum Intelligence tools re-registered verbatim. See `src/passthrough/ci_tools.ts` for the complete list. Source schemas: `packages/curriculum-intelligence/src/index.ts`.
 
 ### Canvas tools (2)
 
@@ -129,9 +128,9 @@ All 27 Curriculum Intelligence tools re-registered verbatim. See `src/passthroug
 
 | Tool | File | What it does |
 |------|------|--------------|
-| `setup_panopto` | `src/tools/setup_panopto.ts` | Store domain + OAuth credentials in `panopto-config.json` |
+| `setup_panopto` | `packages/module-video/src/panopto/setup.ts` | Store domain + OAuth credentials in `panopto-config.json` |
 | `bulk_fetch_panopto_transcripts` | `src/tools/workflows/bulk_fetch_panopto_transcripts.ts` | Download all session VTTs; write `_sessions.json` manifest |
-| `setup_panopto_vocab` | `src/tools/setup_panopto_vocab.ts` | Add/remove filler words and vocabulary corrections in `panopto-vocab.json` |
+| `setup_panopto_vocab` | `packages/module-video/src/panopto/vocab.ts` | Add/remove filler words and vocabulary corrections in `panopto-vocab.json` |
 | `enrich_panopto_transcripts` | `src/tools/workflows/enrich_panopto_transcripts.ts` | Enrich downloaded VTTs into readable `.enriched.md` files |
 
 The intended professor workflow is: `setup_panopto` → `bulk_fetch_panopto_transcripts` → (optionally) `setup_panopto_vocab` → `enrich_panopto_transcripts`. The download and enrichment steps are deliberately decoupled via `_sessions.json` so professors can re-enrich with updated vocab without re-downloading.
