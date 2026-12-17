@@ -292,7 +292,7 @@ GitHub Project view: [Canvas Toolchain Roadmap](https://github.com/users/Ryfter/
 - [`packages/curriculum-intelligence/AGENTS.md`](packages/curriculum-intelligence/AGENTS.md) — analysis engine internals
 
 <!-- grimdex:start -->
-<!-- grimdex:laws-version 56c176c9edd3 -->
+<!-- grimdex:laws-version 4d41125420b4 -->
 # Grimdex — coding rules (read first)
 
 > Generated from Grimdex (`~/.claude/knowledge/GRIMDEX.md`) — do not edit here; the law changes
@@ -322,12 +322,13 @@ This project's tier (its decisions and guidance): `~/.claude/knowledge/projects/
    tool can use. Three things route elsewhere: **runtime machinery** and the user's own
    cost↔speed *stance* stay in the owning tool (origin: orchestrator d034); **durable
    context** that explains why/who but prescribes nothing goes to **Grimlore**
-   `[PROVISIONAL]` (grimdex-d018) — including the hardware and model *inventory*; an
-   app's **subject-matter** knowledge stays with the app (grimdex-d009).
-   The line is the verb: a *constraint* is Grimdex's ("low-stakes work may not exceed the
-   economy tier"), the *inventory* it references is Grimlore's ("these models exist, at
-   these prices"), and the *mechanism* that enforces it at dispatch is AtomicKestrel's.
-   Grimdex writes the rule; it never holds the meter.
+   `[PROVISIONAL]` (grimdex-d018); an app's **subject-matter** knowledge stays with the
+   app (grimdex-d009).
+   The line is the verb: a *constraint* and the *model awareness* it references are
+   Grimdex's ("these models exist, at these prices; low-stakes work may not exceed the
+   economy tier"), and the *decision and meter* that apply them at dispatch are
+   AtomicKestrel's (grimdex-d052). Grimdex knows the models and writes the rule; it never
+   picks the model or holds the meter.
 3. **Write to your own project's tier.** Cross-project rules are not edited directly:
    propose them as candidates in `universal/promotions/<project-id>.md` (see the inbox
    README). The sweep — not you — inscribes them into this file.
@@ -399,6 +400,7 @@ This project's tier (its decisions and guidance): `~/.claude/knowledge/projects/
 | Delegating work to a CLI agent (Grok/Codex), or verifying one | `universal/playbooks/delegating-cli.md` |
 | Starting a non-trivial code item (small parcel · own worktree · fresh reviewer) | `universal/playbooks/disposable-worktrees.md` |
 | Proposing a cross-project rule or recommending a change to Grimdex | `pwsh scripts/propose-promotion.ps1` (see `universal/promotions/README.md`) |
+| Running a GPU or local-model job or night work, or asked why the machines are loud | `universal/playbooks/quiet-control.md` |
 | Picking a model/tool for a task | `universal/routing.md` |
 | User preferences and standing orders | `universal/user-prefs.md` |
 <!-- grimdex:end -->
