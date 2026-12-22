@@ -65,15 +65,32 @@ describe('canvasSafeTransform', () => {
     expect(result.removed.some(r => r.tag === 'h1')).toBe(true);
   });
 
-  it('strips forbidden CSS style properties and keeps allowed ones', () => {
-    const html = '<div style="color: red; box-shadow: 0 4px 6px rgba(0,0,0,0.1); opacity: 0.8; transition: all 0.2s;">Box</div>';
+  it('keeps the properties on Instructure\'s published allowlist', () => {
+    const html = '<div style="box-shadow: 0 1px 2px #000; opacity: 0.8; transition: all 0.2s; transform: none; animation: none; gap: 4px;">Box</div>';
+    const result = canvasSafeTransform(html);
+    for (const prop of ['box-shadow', 'opacity', 'transition', 'transform', 'animation', 'gap']) {
+      expect(result.html).toContain(`${prop}:`);
+    }
+    expect(result.removed).toEqual([]);
+  });
+
+  it('strips properties that are not on the allowlist and keeps the rest', () => {
+    const html = '<div style="color: red; filter: blur(2px); backdrop-filter: blur(2px);">Box</div>';
     const result = canvasSafeTransform(html);
     expect(result.html).toContain('color: red;');
-    expect(result.html).not.toContain('box-shadow');
-    expect(result.html).not.toContain('opacity');
-    expect(result.html).not.toContain('transition');
-    expect(result.removed.some(r => r.tag === 'box-shadow')).toBe(true);
-    expect(result.removed.some(r => r.tag === 'opacity')).toBe(true);
+    expect(result.html).not.toContain('filter');
+    expect(result.removed.map(r => r.tag)).toEqual(['filter', 'backdrop-filter']);
+  });
+
+  it('strips position: fixed and sticky but keeps relative and absolute', () => {
+    for (const value of ['fixed', 'sticky', 'Fixed !important']) {
+      const result = canvasSafeTransform(`<div style="position: ${value};">x</div>`);
+      expect(result.html).not.toContain('position');
+    }
+    for (const value of ['relative', 'absolute !important']) {
+      const result = canvasSafeTransform(`<div style="position: ${value};">x</div>`);
+      expect(result.html).toContain('position');
+    }
   });
 
   it('detects violations like missing img alt attribute or vague link text', () => {
