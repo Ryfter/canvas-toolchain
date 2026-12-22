@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { compareByTimestamp } from '@canvas-toolchain/shared-types';
 import { snapshotsRootFor } from './snapshot_store.js';
 import { readPublishStateMeta } from './state_meta.js';
 import { loadCanvasConfig } from '../setup_canvas.js';
@@ -55,10 +56,7 @@ export function computePruneList(input: ComputePruneInput): ComputePruneResult {
   // only has to be reproducible, so that the same on-disk state always prunes the
   // same snapshot.
   const all = readSnapshotIndex(input.courseDir, input.courseId)
-    .sort(
-      (a, b) =>
-        b.publishedAt.localeCompare(a.publishedAt) || b.snapshotId.localeCompare(a.snapshotId),
-    );
+    .sort((a, b) => compareByTimestamp(a.publishedAt, b.publishedAt, a.snapshotId, b.snapshotId, 'desc'));
 
   const now = input.now ?? Date.now();
   const ageThresholdMs = input.retainDays * 86_400_000;

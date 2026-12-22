@@ -2,6 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { TrajectoryEntry, TrajectoryFlag, Verdict } from '../types.js';
 import type { CourseId } from '../types.js';
+import { compareByTimestamp } from '@canvas-toolchain/shared-types';
 import { getCoursePath } from './course_state.js';
 
 /**
@@ -129,10 +130,9 @@ export function findMostRecentPrior(
   const sorted = registeredSemesters
     .map((semester, index) => ({ semester, index }))
     .filter(({ semester }) => semester.id !== currentSemesterId)
-    .sort(
-      (a, b) =>
-        b.semester.registeredAt.localeCompare(a.semester.registeredAt) || b.index - a.index,
-    );
+    .sort((a, b) => compareByTimestamp(
+      a.semester.registeredAt, b.semester.registeredAt, a.index, b.index, 'desc',
+    ));
   return sorted[0]?.semester.id ?? null;
 }
 
