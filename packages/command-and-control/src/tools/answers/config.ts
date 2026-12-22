@@ -1,6 +1,7 @@
 // packages/command-and-control/src/tools/answers/config.ts
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { lectureAnswersConfigPath } from './paths.js';
 import type { LectureAnswersConfig } from './types.js';
@@ -15,7 +16,5 @@ export function loadLectureAnswersConfig(): LectureAnswersConfig | null {
 export function saveLectureAnswersConfig(cfg: LectureAnswersConfig): void {
   const path = lectureAnswersConfigPath();
   mkdirSync(dirname(path), { recursive: true });
-  const tmp = `${path}.tmp`;
-  writeFileSync(tmp, JSON.stringify(cfg, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, path);
+  atomicWriteJson(path, cfg);
 }

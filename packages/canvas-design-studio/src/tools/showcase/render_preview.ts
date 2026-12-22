@@ -1,4 +1,5 @@
-import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteFile } from '@canvas-toolchain/shared-types';
+import { mkdirSync } from 'node:fs';
 import { ccDataHome } from '@canvas-toolchain/shared-types';
 import { join } from 'node:path';
 import { getPatternById, type CapabilityCatalog, type CatalogPattern } from './catalog.js';
@@ -88,9 +89,7 @@ export function renderPreview(catalog: CapabilityCatalog, patternId: string): Re
   const dir = getCacheDir();
   mkdirSync(dir, { recursive: true });
   const previewPath = join(dir, `${patternId}.html`);
-  const tmpPath = `${previewPath}.tmp`;
-  writeFileSync(tmpPath, html, 'utf-8');
-  renameSync(tmpPath, previewPath);
+  atomicWriteFile(previewPath, html, { mode: 0o644 });
 
   return { patternId, previewPath };
 }

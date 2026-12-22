@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/module-contract';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { VaultRecord, VaultCollision } from '../types.js';
 
@@ -33,9 +34,7 @@ export function loadVault(secretsDir: string): VaultRecord[] {
 export function saveVault(secretsDir: string, records: VaultRecord[]): string {
   mkdirSync(rosterVaultDir(secretsDir), { recursive: true });
   const path = vaultPath(secretsDir);
-  const tmp = `${path}.tmp`;
-  writeFileSync(tmp, JSON.stringify({ records }, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, path);
+  atomicWriteJson(path, { records });
   return path;
 }
 

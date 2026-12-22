@@ -1,3 +1,5 @@
+import { parseNextCanvasLink } from '@canvas-toolchain/shared-types';
+
 export interface InstitutionConfigLike {
   canvasUrl: string;
   apiToken: string;
@@ -27,13 +29,6 @@ function authHeaders(token: string): Record<string, string> {
   return { Authorization: `Bearer ${token}`, Accept: 'application/json' };
 }
 
-/** Canvas paginates via the Link header; extract the rel="next" URL if present. */
-function parseNextLink(linkHeader: string | null): string | undefined {
-  if (!linkHeader) return undefined;
-  const next = linkHeader.split(',').find((part) => part.includes('rel="next"'));
-  return next?.match(/<([^>]+)>/)?.[1];
-}
-
 /**
  * Fetch a paginated Canvas array endpoint, following Link-header `next` until exhausted.
  * Returns the concatenated items, or ok:false on the first non-2xx / non-array page.
@@ -60,17 +55,12 @@ async function fetchArrayPaged(
     }
     if (!Array.isArray(body)) return { ok: false, status, items };
     items.push(...body);
-    const rawNext = parseNextLink(res.headers.get('link'));
-    if (rawNext !== undefined) {
-      // #124: never send the token off the origin we started on. This scan is
-      // best-effort by contract (never throws), so an off-origin or unparseable
-      // Link fails the tier instead of following the URL.
-      let next: URL | undefined;
-      try { next = new URL(rawNext); } catch { next = undefined; }
-      if (!next || next.origin !== expectedOrigin) return { ok: false, status, items };
-      url = next.toString();
-    } else {
-      url = undefined;
+    // Best-effort by contract (never throws): an off-origin or unparseable
+    // Link fails the tier instead of following the URL.
+    try {
+      url = parseNextCanvasLink(res.headers.get('link'), expectedOrigin);
+    } catch {
+      return { ok: false, status, items };
     }
   }
   return { ok: true, status, items };

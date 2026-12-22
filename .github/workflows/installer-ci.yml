@@ -7,12 +7,14 @@ on:
       - 'installer/**'
       - 'module-catalog.json'
       - 'packages/shared-types/tests/fixtures/app-paths-cases.json'
+      - 'packages/shared-types/tests/fixtures/mcp-hosts-cases.json'
       - '.github/workflows/installer-ci.yml'
   pull_request:
     paths:
       - 'installer/**'
       - 'module-catalog.json'
       - 'packages/shared-types/tests/fixtures/app-paths-cases.json'
+      - 'packages/shared-types/tests/fixtures/mcp-hosts-cases.json'
       - '.github/workflows/installer-ci.yml'
 
 jobs:

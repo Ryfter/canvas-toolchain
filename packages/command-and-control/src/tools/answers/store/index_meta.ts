@@ -1,6 +1,7 @@
 // packages/command-and-control/src/tools/answers/store/index_meta.ts
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { indexMetaPath } from '../paths.js';
 import type { IndexMeta } from '../types.js';
@@ -15,7 +16,5 @@ export function readIndexMeta(courseDir: string): IndexMeta | null {
 export function writeIndexMeta(courseDir: string, meta: IndexMeta): void {
   const path = indexMetaPath(courseDir);
   mkdirSync(dirname(path), { recursive: true });
-  const tmp = `${path}.tmp`;
-  writeFileSync(tmp, JSON.stringify(meta, null, 2), 'utf-8');
-  renameSync(tmp, path);
+  atomicWriteJson(path, meta, { mode: 0o644 });
 }

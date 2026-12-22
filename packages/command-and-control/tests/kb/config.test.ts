@@ -77,7 +77,8 @@ describe('saveConfig storage hardening', () => {
     saveConfig(DEFAULT_CONFIG);
 
     expect(statSync(configPath()).mode & 0o777).toBe(0o600);
-    expect(readdirSync(tmpHome)).toEqual(['config.json']);
+    // A fixed config.json.tmp left by an older writer is not reused, so it stays.
+    expect(readdirSync(tmpHome).sort()).toEqual(['config.json', 'config.json.tmp']);
   });
 
   it('leaves no temp file behind and still parses', () => {

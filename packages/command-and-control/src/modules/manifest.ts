@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ModuleManifest } from '@canvas-toolchain/module-contract';
 import { getCcHomePath } from '../kb/config.js';
@@ -25,8 +26,6 @@ export function saveModuleManifest(manifest: ModuleManifest): string {
   const home = getCcHomePath();
   mkdirSync(home, { recursive: true });
   const path = getModulesManifestPath();
-  const tmp = `${path}.tmp`;
-  writeFileSync(tmp, JSON.stringify(manifest, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, path);
+  atomicWriteJson(path, manifest);
   return path;
 }

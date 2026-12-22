@@ -1,3 +1,4 @@
+import { parseNextCanvasLink } from '@canvas-toolchain/shared-types';
 import type { InstitutionConfigBridge } from '../publish/canvas_config_bridge.js';
 
 export interface ShellGraphModuleItem {
@@ -54,30 +55,6 @@ interface PaginatedRes<T> {
   nextLink: string | undefined;
 }
 
-function parseNextLink(linkHeader: string | null): string | undefined {
-  if (!linkHeader) return undefined;
-  for (const part of linkHeader.split(',')) {
-    if (part.includes('rel="next"')) {
-      return part.trim().split(';')[0].trim().replace(/^<|>$/g, '');
-    }
-  }
-  return undefined;
-}
-
-function assertSameOrigin(nextUrl: string, expectedOrigin: string): string {
-  let next: URL;
-  try { next = new URL(nextUrl); }
-  catch {
-    throw new Error('CANVAS_PAGINATION_OFF_HOST: Canvas returned an unparseable Link "next" URL.');
-  }
-  if (next.origin !== expectedOrigin) {
-    throw new Error(
-      `CANVAS_PAGINATION_OFF_HOST: refusing Link next to ${next.origin}; credentials only for ${expectedOrigin}.`,
-    );
-  }
-  return next.toString();
-}
-
 async function fetchJson<T>(
   url: string,
   token: string,
@@ -90,7 +67,7 @@ async function fetchJson<T>(
     throw new Error(`Canvas API ${res.status} ${res.statusText} for ${url}`);
   }
   const body = await res.json() as T;
-  return { body, nextLink: parseNextLink(res.headers.get('link')) };
+  return { body, nextLink: parseNextCanvasLink(res.headers.get('link'), new URL(url).origin) };
 }
 
 async function paginated<T>(
@@ -98,13 +75,12 @@ async function paginated<T>(
   token: string,
   fetchFn: typeof fetch,
 ): Promise<T[]> {
-  const expectedOrigin = new URL(initialUrl).origin;
   const out: T[] = [];
   let url: string | undefined = initialUrl;
   while (url) {
     const r: PaginatedRes<T[]> = await fetchJson<T[]>(url, token, fetchFn);
     out.push(...r.body);
-    url = r.nextLink === undefined ? undefined : assertSameOrigin(r.nextLink, expectedOrigin);
+    url = r.nextLink;
   }
   return out;
 }
