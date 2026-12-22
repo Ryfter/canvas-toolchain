@@ -200,6 +200,7 @@ export { atomicWriteFile, atomicWriteJson } from './atomic-write.js';
 export type { AtomicWriteOptions } from './atomic-write.js';
 export { splitFrontMatter } from './front-matter.js';
 export type { FrontMatterSplit } from './front-matter.js';
+export { parseNextCanvasLink, CanvasPaginationOffHostError } from './canvas-pagination.js';
 export * from './app-paths.js';
 export { remapLegacyPath } from './legacy-path-remap.js';
 export { legacyEntryRoot, migrateLegacyAppHome, MIGRATION_JOURNAL_FILE } from './app-home-migration.js';

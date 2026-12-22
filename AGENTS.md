@@ -229,6 +229,7 @@ Normalization runs on **write and read** in both config surfaces (C&C `setup_can
 Design Studio stores the full origin (`canvasUrl`), C&C stores the bare host (`host`).
 
 **MCP host wiring** is the same kind of contract. `installer/tasks/mcphost.go` `SupportedHosts()` and the doctor's `HOSTS` table in `packages/command-and-control/src/setup/hosts.ts` share `packages/shared-types/tests/fixtures/mcp-hosts-cases.json`. A host the installer auto-wires is present in that fixture, including the Claude Code file-only layout and the Gemini/Antigravity split of `~/.gemini`. Windsurf and Zed are doctor-only.
+**Canvas pagination:** follow `Link: rel="next"` only through `parseNextCanvasLink` (`packages/shared-types/src/canvas-pagination.ts`, copied into `module-contract` so modules do not take a new dependency). The error code is `CANVAS_PAGINATION_OFF_HOST`. A local parser is how a new client shipped without the off-origin refusal. `scripts/check-canvas-pagination.mjs` fails the build on one. The published Announcements bundle keeps its own copy until the next module version, because that artifact is hash-pinned.
 
 Canvas Backup keeps its **own** TOML config and requires `canvas.base_url`, `archive.root`,
 `archive.year`, and `archive.semester` at load time — CLI overrides do not satisfy them, so a
