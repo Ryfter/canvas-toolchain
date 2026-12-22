@@ -24,18 +24,33 @@ const ALLOWED_TAGS = new Set([
   'mtable', 'mtd', 'mtext', 'mtr', 'munder', 'munderover', 'none', 'semantics', 'mark'
 ]);
 
+// Instructure's published allowlist, transcribed in
+// docs/canvas-design-kb/01-canvas-rce/HTML-Allowlist.md. Not yet live-verified.
 const ALLOWED_CSS_PROPERTIES = new Set([
-  'background', 'border', 'border-radius', 'clear', 'color', 'cursor', 'direction',
-  'display', 'flex', 'float', 'font', 'grid', 'height', 'left', 'line-height',
-  'list-style', 'margin', 'max-height', 'max-width', 'min-height', 'min-width',
-  'overflow', 'overflow-x', 'overflow-y', 'padding', 'position', 'right',
-  'text-align', 'table-layout', 'text-decoration', 'text-indent', 'top',
-  'vertical-align', 'visibility', 'white-space', 'width', 'z-index', 'zoom'
+  'clear', 'display', 'float', 'overflow', 'overflow-x', 'overflow-y', 'position', 'visibility', 'z-index', 'zoom',
+  'bottom', 'left', 'right', 'top',
+  'aspect-ratio', 'box-sizing', 'height', 'max-height', 'max-width', 'min-height', 'min-width', 'object-fit', 'object-position', 'resize', 'width',
+  'column-gap', 'gap', 'margin', 'padding', 'row-gap',
+  'color', 'direction', 'font', 'font-feature-settings', 'font-kerning', 'font-optical-sizing', 'font-variant-caps', 'font-variant-ligatures', 'font-variant-numeric', 'letter-spacing', 'line-height', 'text-align', 'text-align-last', 'text-decoration', 'text-indent', 'text-shadow', 'text-transform', 'text-underline-offset', 'unicode-bidi', 'vertical-align', 'word-spacing',
+  'hyphens', 'line-break', 'overflow-wrap', 'tab-size', 'text-combine-upright', 'text-orientation', 'text-overflow', 'white-space', 'word-break', 'word-wrap', 'writing-mode',
+  'background', 'border', 'border-collapse', 'border-radius', 'border-spacing', 'box-shadow', 'outline', 'outline-offset',
+  'caption-side', 'empty-cells', 'list-style', 'table-layout',
+  'align-content', 'align-items', 'align-self', 'flex', 'grid', 'justify-content', 'justify-items', 'justify-self', 'order', 'place-content', 'place-items', 'place-self',
+  'column-count', 'column-fill', 'column-rule', 'column-span', 'column-width', 'columns',
+  'animation', 'transform', 'transition',
+  'break-after', 'break-before', 'break-inside', 'page-break-after', 'page-break-before', 'page-break-inside',
+  'content', 'counter-increment', 'counter-reset', 'quotes',
+  'accent-color', 'appearance', 'caret-color', 'cursor', 'opacity', 'pointer-events', 'user-select',
 ]);
 
+// Longhands of a listed shorthand.
 const ALLOWED_PREFIXES = [
-  'background-', 'border-', 'margin-', 'padding-', 'font-', 'text-', 'list-style-', 'flex-', 'grid-', 'overflow-'
+  'animation-', 'background-', 'border-', 'column-', 'flex-', 'font-', 'grid-', 'list-style-',
+  'margin-', 'outline-', 'overflow-', 'padding-', 'text-', 'transition-'
 ];
+
+// `fixed` and `sticky` are removed by Canvas.
+const ALLOWED_POSITION = /^(static|relative|absolute|initial|inherit|unset|revert|revert-layer)(\s*!important)?$/i;
 
 function isCssPropertyAllowed(prop: string): boolean {
   if (ALLOWED_CSS_PROPERTIES.has(prop)) return true;
@@ -135,7 +150,9 @@ export function canvasSafeTransform(html: string, css?: string): TransformResult
         if (colonIndex === -1) continue;
         const prop = rule.substring(0, colonIndex).trim().toLowerCase();
         const val = rule.substring(colonIndex + 1).trim();
-        if (isCssPropertyAllowed(prop)) {
+        if (prop === 'position' && !ALLOWED_POSITION.test(val)) {
+          removed.push({ tag: prop, reason: `CSS 'position: ${val}' is not allowed in Canvas LMS` });
+        } else if (isCssPropertyAllowed(prop)) {
           keptRules.push(`${prop}: ${val}`);
         } else {
           removed.push({ tag: prop, reason: `CSS property '${prop}' is not allowed in Canvas LMS` });
