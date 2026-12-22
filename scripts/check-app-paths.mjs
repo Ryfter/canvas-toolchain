@@ -15,6 +15,7 @@
  *   node scripts/check-app-paths.mjs              scan the repo
  *   node scripts/check-app-paths.mjs --self-test  verify the matcher against planted cases
  */
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +31,6 @@ export const ALLOWLIST = [
   { pattern: 'installer/tasks/shortcuts_windows.go', reason: 'Windows shortcut placement (Desktop/Start menu), not an app home' },
   { pattern: 'packages/command-and-control/src/passthrough/canvas_backup_config.ts', reason: '~/CanvasArchive is Canvas Backup’s archive root, not an app home' },
   { pattern: 'scripts/verify-*.mts', reason: 'maintainer-run manual verification scripts: not shipped, not in CI, macOS-only where the legacy path is still correct' },
-  { pattern: 'packages/module-announcements/src/canvas.ts', reason: 'TEMPORARY: source cannot change before the release (spec §5.4); removed by CT201-12' },
   { pattern: 'scripts/check-app-paths.mjs', reason: 'this guard contains the patterns it searches for' },
 ];
 
@@ -51,6 +51,39 @@ export function allowlistReason(relPath, allowlist = ALLOWLIST) {
   const p = relPath.split(sep).join('/');
   const hit = allowlist.find((e) => globToRegex(e.pattern).test(p));
   return hit ? hit.reason : null;
+}
+
+/**
+ * An allowlist entry that matches no file, or whose files no longer call
+ * homedir() / os.UserHomeDir(), suppresses nothing and hides a later regression.
+ * CT201-12 (6843e53) removed the homedir() call from
+ * packages/module-announcements/src/canvas.ts and left the entry in place.
+ */
+export function staleAllowlistEntries(files, allowlist = ALLOWLIST) {
+  const stale = [];
+  for (const entry of allowlist) {
+    const matched = files.filter((f) => globToRegex(entry.pattern).test(f.rel));
+    // `homedir as osHomedir` still counts: the resolver renamed the call and
+    // must stay exempt. A file that no longer mentions a home lookup does not.
+    const usesHome = matched.some((f) => /\b(?:homedir|osHomedir|UserHomeDir)\b/.test(f.text));
+    if (matched.length === 0 || !usesHome) stale.push(entry.pattern);
+  }
+  return stale;
+}
+
+/** Agent handoffs must not send the next agent to a machine-local checkout. */
+const HANDOFF_FILE = /(^|\/)(AGENTS|CLAUDE)\.md$/;
+const MACHINE_PATH = /[A-Za-z]:\\(?:Dev|Users)\\/;
+
+export function drivePathViolations(rel, text) {
+  if (!HANDOFF_FILE.test(rel.split(sep).join('/'))) return [];
+  const out = [];
+  text.split(/\r?\n/).forEach((raw, i) => {
+    if (MACHINE_PATH.test(raw)) {
+      out.push({ line: i + 1, text: raw.trim().slice(0, 160) });
+    }
+  });
+  return out;
 }
 
 /** Classify one file's text. Returns violations as `{ line, rule, text }`; allowlisted files return []. */
@@ -113,7 +146,7 @@ function selfTest() {
     ['allowlisted: resolver', 'packages/shared-types/src/app-paths.ts', "join(homedir(), '.command-and-control')", false],
     ['allowlisted: Go resolver', 'installer/tasks/apppaths.go', 'home, _ = os.UserHomeDir()\nfilepath.Join(home, ".command-and-control")', false],
     ['allowlisted: glob verify script', 'scripts/verify-88-foo.mts', "const c = join(homedir(), '.command-and-control', 'canvas-config.json');", false],
-    ['allowlisted: temporary announcements entry', 'packages/module-announcements/src/canvas.ts', "join(homedir(), '.command-and-control')", false],
+    ['6843e53 regression: announcements canvas.ts is not exempt', 'packages/module-announcements/src/canvas.ts', "join(homedir(), '.command-and-control')", true],
     ['look-alike: glob does not leak to other scripts', 'scripts/other.mts', "join(homedir(), '.command-and-control')", true],
     ['look-alike: glob does not leak across directories', 'scripts/sub/verify-1.mts', "join(homedir(), '.command-and-control')", true],
     ['look-alike: similarly named file is not allowlisted', 'packages/x/src/hosts.ts', "join(homedir(), '.command-and-control')", true],
@@ -129,32 +162,72 @@ function selfTest() {
     if (!ok) bad++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (expected ${expectViolation ? 'violation' : 'clean'}, got ${got ? 'violation' : 'clean'})`);
   }
-  // Every allowlist entry must carry a reason, and the removal marker must stay on the temporary entry.
   for (const e of ALLOWLIST) {
     if (!e.reason || !e.reason.trim()) { bad++; console.log(`FAIL allowlist entry without reason: ${e.pattern}`); }
   }
-  const temp = ALLOWLIST.find((e) => e.pattern === 'packages/module-announcements/src/canvas.ts');
-  if (!temp || !temp.reason.includes('removed by CT201-12')) { bad++; console.log('FAIL temporary announcements entry missing or not marked'); }
+  // 6843e53 removed the homedir() call and left the allowlist entry behind.
+  const postRelease = [{ rel: 'packages/module-announcements/src/canvas.ts', text: 'export const host = creds.host;\n' }];
+  const withStale = [...ALLOWLIST, { pattern: 'packages/module-announcements/src/canvas.ts', reason: 'TEMPORARY: removed by CT201-12' }];
+  const stale = staleAllowlistEntries(postRelease, withStale);
+  if (!stale.includes('packages/module-announcements/src/canvas.ts')) {
+    bad++;
+    console.log('FAIL stale allowlist entry from 6843e53 was not reported');
+  }
+  const live = [{ rel: 'packages/shared-types/src/app-paths.ts', text: 'export function f() { return homedir(); }' }];
+  if (staleAllowlistEntries(live, [{ pattern: 'packages/shared-types/src/app-paths.ts', reason: 'resolver' }]).length !== 0) {
+    bad++;
+    console.log('FAIL a live suppressor was reported stale');
+  }
+  if (staleAllowlistEntries([], [{ pattern: 'scripts/gone-*.mts', reason: 'removed' }]).length !== 1) {
+    bad++;
+    console.log('FAIL an allowlist pattern that matches nothing was kept');
+  }
+  const drive = drivePathViolations('packages/curriculum-intelligence/AGENTS.md', 'The workflow lives in `D:\\Dev\\Command-and-Control-MCP`.');
+  if (drive.length !== 1) { bad++; console.log('FAIL drive path in an agent handoff was not reported'); }
+  if (drivePathViolations('docs/old-plan.md', 'cd D:\\Dev\\canvas-toolchain').length !== 0) {
+    bad++;
+    console.log('FAIL historical plan was scanned as a handoff');
+  }
   console.log(bad === 0 ? `self-test passed (${cases.length} cases)` : `self-test FAILED (${bad})`);
   return bad === 0 ? 0 : 1;
+}
+
+function handoffFiles() {
+  return execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n')
+    .filter((rel) => HANDOFF_FILE.test(rel));
 }
 
 function main() {
   if (process.argv.includes('--self-test')) process.exit(selfTest());
   let bad = 0;
   let scanned = 0;
+  const files = [];
   for (const root of scanRoots()) {
     for (const file of walk(root)) {
       scanned++;
       const rel = relative(ROOT, file).split(sep).join('/');
-      for (const v of classify(rel, readFileSync(file, 'utf8'))) {
+      const text = readFileSync(file, 'utf8');
+      files.push({ rel, text });
+      for (const v of classify(rel, text)) {
         bad++;
         console.error(`${rel}:${v.line}: ${v.rule}\n    ${v.text}`);
       }
     }
   }
+  for (const pattern of staleAllowlistEntries(files)) {
+    bad++;
+    console.error(`allowlist: ${pattern}: entry suppresses nothing. Remove the stale ALLOWLIST entry.`);
+  }
+  for (const rel of handoffFiles()) {
+    const text = readFileSync(join(ROOT, rel), 'utf8');
+    for (const v of drivePathViolations(rel, text)) {
+      bad++;
+      console.error(`${rel}:${v.line}: agent handoff cites a machine-local path. Use a package-relative path.\n    ${v.text}`);
+    }
+  }
   if (bad) {
-    console.error(`\ncheck-app-paths: ${bad} violation(s). Resolve app homes via shared-types app-paths (or installer/tasks/apppaths.go); do not hand-roll them.`);
+    console.error(`\ncheck-app-paths: ${bad} violation(s). Resolve app homes via shared-types app-paths (or installer/tasks/apppaths.go); do not hand-roll them. Remove stale ALLOWLIST entries. Keep AGENTS.md and CLAUDE.md free of drive-letter checkouts.`);
     process.exit(1);
   }
   console.log(`check-app-paths: clean (${scanned} files scanned)`);
