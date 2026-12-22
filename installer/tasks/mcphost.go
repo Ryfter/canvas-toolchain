@@ -208,11 +208,7 @@ func writeTOMLHostConfig(path, nodeBin, ccServerJS string) error {
 	if err := toml.NewEncoder(&buf).Encode(existing); err != nil {
 		return err
 	}
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, buf.Bytes(), 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, path)
+	return atomicWriteBytes(path, buf.Bytes(), 0o644)
 }
 
 func writeJSONServersHostConfig(path, nodeBin, ccServerJS string) error {

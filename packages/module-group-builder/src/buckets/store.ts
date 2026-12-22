@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/module-contract';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Bucket } from './heuristic.js';
 import { courseDir } from '../ctx.js';
@@ -16,8 +17,6 @@ export function saveMajorBuckets(courseId: string, map: Record<string, Bucket>):
   const dir = courseDir(courseId);
   mkdirSync(dir, { recursive: true });
   const p = bucketsPath(courseId);
-  const tmp = `${p}.tmp`;
-  writeFileSync(tmp, JSON.stringify(map, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, p);
+  atomicWriteJson(p, map);
   return p;
 }

@@ -1,8 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
-import type { Clo, CloTag } from '@canvas-toolchain/shared-types';
-
-const FM_PATTERN = /^---\n([\s\S]*?)\n---/;
+import { splitFrontMatter, type Clo, type CloTag } from '@canvas-toolchain/shared-types';
 
 function isCloTag(v: unknown): v is CloTag {
   return v === 'core' || v === 'supporting';
@@ -18,12 +16,12 @@ export function readClosCatalog(courseConfigPath: string): ReadClosCatalogResult
   if (!existsSync(courseConfigPath)) return { clos: [], warnings };
 
   const raw = readFileSync(courseConfigPath, 'utf-8');
-  const m = raw.match(FM_PATTERN);
-  if (!m) return { clos: [], warnings };
+  const split = splitFrontMatter(raw);
+  if (split.yaml === null || split.yaml.trim() === '') return { clos: [], warnings };
 
   let fm: unknown;
   try {
-    fm = parseYaml(m[1]);
+    fm = parseYaml(split.yaml);
   } catch {
     return { clos: [], warnings };
   }

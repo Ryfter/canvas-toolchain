@@ -1,5 +1,7 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, statSync } from 'node:fs';
+import { atomicWriteFile } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { splitFrontMatter } from '@canvas-toolchain/shared-types';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { getCcHomePath } from '../kb/config.js';
 
@@ -77,9 +79,7 @@ function renderProfile(p: InstitutionProfile): string {
 
 function atomicWrite(path: string, content: string): void {
   mkdirSync(getCcHomePath(), { recursive: true });
-  const tmp = `${path}.tmp`;
-  writeFileSync(tmp, content, { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, path);
+  atomicWriteFile(path, content);
 }
 
 /** Write the full profile (already-merged) atomically. Returns the path. */
@@ -87,9 +87,6 @@ export function saveProfile(p: InstitutionProfile, path: string = getProfilePath
   atomicWrite(path, renderProfile(p));
   return path;
 }
-
-/** Front-matter splitter — same shape used by CDS's course-config writers. */
-const FM_PATTERN = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/;
 
 /**
  * Set the `tools:` delta INSIDE a course's course-config.md front matter (so the dashboard,
@@ -105,11 +102,11 @@ export function writeClassDelta(courseDir: string, delta: { uses?: string[]; ski
 
   let fm: Record<string, unknown> = {};
   let body = '';
-  const m = prior.match(FM_PATTERN);
-  if (m) {
-    const parsed = parseYaml(m[1]);
+  const split = splitFrontMatter(prior);
+  if (split.yaml !== null) {
+    const parsed = parseYaml(split.yaml);
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) fm = parsed as Record<string, unknown>;
-    body = m[2];
+    body = split.body;
   } else {
     body = prior; // no front matter yet → keep the whole file as body and prepend one
   }
@@ -121,7 +118,5 @@ export function writeClassDelta(courseDir: string, delta: { uses?: string[]; ski
 
   const fmYaml = stringifyYaml(fm).trimEnd();
   const output = `---\n${fmYaml}\n---\n${body.startsWith('\n') ? body : `\n${body}`}`;
-  const tmp = `${cfgPath}.tmp`;
-  writeFileSync(tmp, output, { encoding: 'utf-8' });
-  renameSync(tmp, cfgPath);
+  atomicWriteFile(cfgPath, output, { mode: 0o644 });
 }

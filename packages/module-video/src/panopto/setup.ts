@@ -1,4 +1,5 @@
-import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/module-contract';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { getPanoptoToken } from './client.js';
 
@@ -70,9 +71,7 @@ export async function setupPanopto(input: SetupPanoptoInput, secretsDir: string)
 
   mkdirSync(secretsDir, { recursive: true });
   const configPath = getPanoptoConfigPath(secretsDir);
-  const tmpPath = `${configPath}.tmp`;
-  writeFileSync(tmpPath, JSON.stringify(config, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmpPath, configPath);
+  atomicWriteJson(configPath, config);
 
   return {
     configured: true,

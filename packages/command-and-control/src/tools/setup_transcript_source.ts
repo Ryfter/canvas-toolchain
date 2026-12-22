@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, readFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { getCcHomePath } from '../kb/config.js';
 
@@ -35,9 +36,7 @@ export function loadTranscriptConfig(): TranscriptConfig {
 function atomicWrite(cfg: TranscriptConfig): void {
   const p = configPath();
   mkdirSync(dirname(p), { recursive: true });
-  const tmp = `${p}.tmp`;
-  writeFileSync(tmp, JSON.stringify(cfg, null, 2), { mode: 0o600 });
-  renameSync(tmp, p);
+  atomicWriteJson(p, cfg);
 }
 
 export interface SetupTranscriptSourceInput {

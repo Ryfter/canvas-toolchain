@@ -1,4 +1,5 @@
 // src/tools/quiz/parse.ts
+import { splitFrontMatter } from '@canvas-toolchain/shared-types';
 import { parse as parseYaml } from 'yaml';
 import type { DifficultyMix, QuizDraftHeader, QuizItem, QuizPageType } from './types.js';
 import { DEFAULT_DIFFICULTY_MIX, QUIZ_DRAFT_SCHEMA } from './types.js';
@@ -8,8 +9,6 @@ export interface QuizDraft {
   items: QuizItem[];
   rawFrontMatter?: Record<string, unknown>;
 }
-
-const FM_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 
 function asMix(v: unknown): DifficultyMix {
   if (!v || typeof v !== 'object') return { ...DEFAULT_DIFFICULTY_MIX };
@@ -24,17 +23,17 @@ function asMix(v: unknown): DifficultyMix {
 export function parseQuizDraft(md: string): QuizDraft {
   let body = md;
   let fm: Record<string, unknown> = {};
-  const m = md.match(FM_PATTERN);
-  if (m) {
+  const split = splitFrontMatter(md);
+  if (split.yaml !== null) {
     try {
-      const parsed = parseYaml(m[1] ?? '');
+      const parsed = parseYaml(split.yaml);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         fm = parsed as Record<string, unknown>;
       }
     } catch {
       fm = {};
     }
-    body = md.slice(m[0].length);
+    body = split.body;
   }
 
   const header: QuizDraftHeader = {

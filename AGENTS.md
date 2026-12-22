@@ -210,10 +210,8 @@ token, Canvas host, and backup TOML contents are absent from the serialized outp
 assertion when extending the shape.
 
 **Readiness engine (issue #151, closed):** the promise "this professor can now use Canvas Toolchain" is owned by one engine (`readSetupState()` / `applySetup()` / `runDoctor()` in C&C `src/setup/`), with the installer summary screen, `npx canvas-toolchain doctor`, and AI chat as thin clients. Extend the doctor rather than adding a second definition of "installed".
-can now use Canvas Toolchain." The installer, the README, `get_cc_status`, and the tutorial each
-define "installed" differently. Independent reviews converged on one readiness engine
-(`readSetupState()` / `applySetup()` / `runDoctor()`) with the installer, npm path, and AI chat as
-thin clients. **Do not implement this unasked** — it is Kevin's design call.
+
+**Agent handoffs:** `AGENTS.md` and `CLAUDE.md` are what the next agent reads first. Do not cite a machine-local checkout (a drive-letter path into a personal dev folder) or a source file that has moved, and do not leave a guard allowlist entry in place after the call it exempted is gone. `scripts/check-app-paths.mjs` fails the build on both.
 
 ---
 
@@ -230,6 +228,9 @@ Normalization runs on **write and read** in both config surfaces (C&C `setup_can
 `config.ts`), so configs already broken on disk heal without the professor re-running setup.
 Design Studio stores the full origin (`canvasUrl`), C&C stores the bare host (`host`).
 
+**MCP host wiring** is the same kind of contract. `installer/tasks/mcphost.go` `SupportedHosts()` and the doctor's `HOSTS` table in `packages/command-and-control/src/setup/hosts.ts` share `packages/shared-types/tests/fixtures/mcp-hosts-cases.json`. A host the installer auto-wires is present in that fixture, including the Claude Code file-only layout and the Gemini/Antigravity split of `~/.gemini`. Windsurf and Zed are doctor-only.
+**Canvas pagination:** follow `Link: rel="next"` only through `parseNextCanvasLink` (`packages/shared-types/src/canvas-pagination.ts`, copied into `module-contract` so modules do not take a new dependency). The error code is `CANVAS_PAGINATION_OFF_HOST`. A local parser is how a new client shipped without the off-origin refusal. `scripts/check-canvas-pagination.mjs` fails the build on one. The published Announcements bundle keeps its own copy until the next module version, because that artifact is hash-pinned.
+
 Canvas Backup keeps its **own** TOML config and requires `canvas.base_url`, `archive.root`,
 `archive.year`, and `archive.semester` at load time — CLI overrides do not satisfy them, so a
 missing key kills an archive in preflight. `setup_canvas_backup` generates that file at
@@ -237,10 +238,15 @@ missing key kills an archive in preflight. `setup_canvas_backup` generates that 
 it: the file sets `token_env = "CANVAS_TOKEN"` and `download_canvas_archive` injects the token
 into the child environment at spawn, keeping the credential in exactly one place on disk.
 
-**Sorting rule (three bugs of one class fixed in PR #141):** any comparator over a timestamp
-needs an explicit tie-break, and any sort whose input order comes from `readdirSync` needs a
-total order. Same-millisecond ties made `findMostRecentPrior` return the *oldest* semester and
-let the filesystem choose which publish snapshot `computePruneList` **deleted**.
+**Sorting rule (three bugs of one class fixed in PR #141):** a timestamp sort goes through
+`compareByTimestamp` in `@canvas-toolchain/shared-types`. The tie-break key is a required
+argument, and the comparator returns 0 when both keys match. Same-millisecond ties made
+`findMostRecentPrior` return the oldest semester and let the filesystem choose which publish
+snapshot `computePruneList` deleted. `scripts/check-sort-comparators.mjs` rejects a timestamp
+sort that does not call it, and a comparator that returns `-1` when the keys are equal.
+**Atomic file writes:** secret and config files go through `atomicWriteFile` / `atomicWriteJson` (`packages/shared-types/src/atomic-write.ts`; the same file is copied into `module-contract` and `shared-llm` so those packages do not take a new dependency). A fixed `` `${path}.tmp` `` name collides when two writers run at once, and `writeFileSync`'s mode is ignored when that temp file already exists, so a leftover temp can publish a credential as world-readable. `scripts/check-atomic-writes.mjs` fails the build on a new hand-rolled temp name.
+
+**Front matter:** split a leading YAML fence with `splitFrontMatter` from `@canvas-toolchain/shared-types`. A `/^---\n/` split misses CRLF (and a BOM), so readers return empty or throw, and writers that then treat the whole file as the body emit a second fence. `scripts/check-front-matter.mjs` fails the build on a new hand-rolled fence regex.
 
 **Test isolation:** Design Studio's vitest config sandboxes `CANVAS_DESIGN_HOME` to a temp dir
 for every test file (`packages/canvas-design-studio/tests/setup-sandbox-home.ts`). Keep it —

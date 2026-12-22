@@ -1,33 +1,32 @@
-import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteFile } from '@canvas-toolchain/shared-types';
+import { readFileSync } from 'node:fs';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
-import type { PageTiers } from '@canvas-toolchain/shared-types';
+import { splitFrontMatter, type PageTiers } from '@canvas-toolchain/shared-types';
 
 export interface AssignTiersSection {
   heading: string;
   body: string;
 }
 
-const FM_PATTERN = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/;
-
 export function readPageFrontMatter(filePath: string): {
   fm: Record<string, unknown>;
   body: string;
 } {
   const raw = readFileSync(filePath, 'utf-8');
-  const m = raw.match(FM_PATTERN);
-  if (!m) {
+  const split = splitFrontMatter(raw);
+  if (split.yaml === null) {
     return { fm: {}, body: raw };
   }
   let fm: Record<string, unknown> = {};
   try {
-    const parsed = parseYaml(m[1]);
+    const parsed = parseYaml(split.yaml);
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       fm = parsed as Record<string, unknown>;
     }
   } catch {
     // leave fm empty on parse failure
   }
-  return { fm, body: m[2] };
+  return { fm, body: split.body };
 }
 
 export function writePageTiers(filePath: string, tiers: PageTiers): void {
@@ -37,9 +36,7 @@ export function writePageTiers(filePath: string, tiers: PageTiers): void {
   const fmYaml = stringifyYaml(mergedFm).trimEnd();
   const output = `---\n${fmYaml}\n---\n${body.startsWith('\n') ? body : '\n' + body}`;
 
-  const tmp = `${filePath}.tmp`;
-  writeFileSync(tmp, output, 'utf-8');
-  renameSync(tmp, filePath);
+  atomicWriteFile(filePath, output, { mode: 0o644 });
 }
 
 export function splitSections(body: string): AssignTiersSection[] {

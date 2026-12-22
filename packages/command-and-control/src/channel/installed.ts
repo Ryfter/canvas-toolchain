@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCcDataPath, getCcHomePath } from '../kb/config.js';
 
@@ -64,8 +65,6 @@ export function saveInstalledModules(file: InstalledModulesFile): string {
   const home = getCcHomePath();
   mkdirSync(home, { recursive: true });
   const path = getInstalledModulesPath();
-  const tmp = `${path}.tmp`;
-  writeFileSync(tmp, JSON.stringify(file, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, path);
+  atomicWriteJson(path, file);
   return path;
 }
