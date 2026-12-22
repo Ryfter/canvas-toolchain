@@ -117,7 +117,7 @@ TIPS
   "Change the tone to be more casual."
 
 - To update your course colors (if University changes brand colors):
-  "Update the primary color to #XXXXXX in DESIGN.md and CLAUDE.md."
+  "Update the primary color to #XXXXXX in DESIGN.md and AGENTS.md."
 
 - If something looks wrong in Canvas, tell Claude:
   "The two columns aren't stacking on mobile. Fix it."

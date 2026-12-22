@@ -76,7 +76,6 @@ The current MCP TypeScript SDK supports progress notifications from tool handler
 
 Keep these files aligned when implementing any accepted item:
 
-- `CLAUDE.md`
 - `AGENTS.md`
 - `docs/integration-contracts.md`
 - `docs/architecture-review-followups.md`
