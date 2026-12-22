@@ -1,4 +1,23 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+const { blockRenameBasename } = vi.hoisted(() => ({ blockRenameBasename: { name: '' } }));
+
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+  return {
+    ...actual,
+    renameSync(from: string, to: string) {
+      const base = String(to).replace(/\\/g, '/').split('/').pop() ?? '';
+      if (blockRenameBasename.name && base === blockRenameBasename.name) {
+        const err = new Error('blocked') as NodeJS.ErrnoException;
+        err.code = 'EISDIR';
+        throw err;
+      }
+      return actual.renameSync(from, to);
+    },
+  };
+});
+
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -144,9 +163,9 @@ describe('dynamic artifact loading', () => {
     } } });
     const { saveModuleManifest } = await import('../src/modules/manifest.js');
     saveModuleManifest({ modules: { fixture: { enabled: true } } });
-    // Block the store's atomic write: saveInstalledModules writes to `${path}.tmp` then renames.
-    // A directory at that tmp path makes the write throw during the prune step.
-    mkdirSync(join(home, 'installed-modules.json.tmp'));
+    // Block the ledger replace. The writer uses a unique temp name, so a directory
+    // at the old fixed `installed-modules.json.tmp` path no longer stops it.
+    blockRenameBasename.name = 'installed-modules.json';
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       const { loadModules } = await import('../src/modules/registry.js');
@@ -157,6 +176,7 @@ describe('dynamic artifact loading', () => {
       expect(messages).not.toMatch(/skipping/);
       expect(messages).toMatch(/pruning/);
     } finally {
+      blockRenameBasename.name = '';
       errorSpy.mockRestore();
     }
   });

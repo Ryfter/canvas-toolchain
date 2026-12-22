@@ -1,4 +1,5 @@
-import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteFile } from '@canvas-toolchain/shared-types';
+import { readFileSync } from 'node:fs';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import type { AiasLevel } from '@canvas-toolchain/shared-types';
 
@@ -47,7 +48,5 @@ export function writeAiasDefaults(courseConfigPath: string, level: AiasLevel, no
   const fmYaml = stringifyYaml(merged).trimEnd();
   const output = `---\n${fmYaml}\n---\n${body.startsWith('\n') ? body : '\n' + body}`;
 
-  const tmp = `${courseConfigPath}.tmp`;
-  writeFileSync(tmp, output, 'utf-8');
-  renameSync(tmp, courseConfigPath);
+  atomicWriteFile(courseConfigPath, output, { mode: 0o644 });
 }

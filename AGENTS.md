@@ -243,6 +243,12 @@ argument, and the comparator returns 0 when both keys match. Same-millisecond ti
 `findMostRecentPrior` return the oldest semester and let the filesystem choose which publish
 snapshot `computePruneList` deleted. `scripts/check-sort-comparators.mjs` rejects a timestamp
 sort that does not call it, and a comparator that returns `-1` when the keys are equal.
+**Atomic file writes:** secret and config files go through `atomicWriteFile` / `atomicWriteJson` (`packages/shared-types/src/atomic-write.ts`; the same file is copied into `module-contract` and `shared-llm` so those packages do not take a new dependency). A fixed `` `${path}.tmp` `` name collides when two writers run at once, and `writeFileSync`'s mode is ignored when that temp file already exists, so a leftover temp can publish a credential as world-readable. `scripts/check-atomic-writes.mjs` fails the build on a new hand-rolled temp name.
+
+**Sorting rule (three bugs of one class fixed in PR #141):** any comparator over a timestamp
+needs an explicit tie-break, and any sort whose input order comes from `readdirSync` needs a
+total order. Same-millisecond ties made `findMostRecentPrior` return the *oldest* semester and
+let the filesystem choose which publish snapshot `computePruneList` **deleted**.
 
 **Test isolation:** Design Studio's vitest config sandboxes `CANVAS_DESIGN_HOME` to a temp dir
 for every test file (`packages/canvas-design-studio/tests/setup-sandbox-home.ts`). Keep it —

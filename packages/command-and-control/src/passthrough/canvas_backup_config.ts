@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteFile } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { canvasBaseUrl } from '@canvas-toolchain/shared-types';
@@ -79,9 +80,7 @@ export function writeManagedCanvasBackupConfig(
   const home = getCcHomePath();
   mkdirSync(home, { recursive: true });
   const path = managedCanvasBackupConfigPath();
-  const tmpPath = `${path}.tmp`;
-  writeFileSync(tmpPath, toml, { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmpPath, path);
+  atomicWriteFile(path, toml);
 
   return { path, baseUrl };
 }

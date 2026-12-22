@@ -1,4 +1,23 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+const { blockRenameBasename } = vi.hoisted(() => ({ blockRenameBasename: { name: '' } }));
+
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+  return {
+    ...actual,
+    renameSync(from: string, to: string) {
+      const base = String(to).replace(/\\/g, '/').split('/').pop() ?? '';
+      if (blockRenameBasename.name && base === blockRenameBasename.name) {
+        const err = new Error('blocked') as NodeJS.ErrnoException;
+        err.code = 'EISDIR';
+        throw err;
+      }
+      return actual.renameSync(from, to);
+    },
+  };
+});
+
 import { mkdtempSync, rmSync, readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -344,10 +363,10 @@ describe('installModule', () => {
 
   it('record-write failure rolls back placement (Stage B)', async () => {
     const { installModule } = await import('../src/channel/install.js');
-    const { mkdirSync } = await import('node:fs');
-    mkdirSync(join(home), { recursive: true });
-    mkdirSync(join(home, 'installed-modules.json.tmp'));
-    const res = await installModule(
+    blockRenameBasename.name = 'installed-modules.json';
+    let res;
+    try {
+      res = await installModule(
       { moduleId: 'announcements', confirm: true },
       { catalog: catalogWith(), hostVersion: '2.0.0', fetchImpl: artifactFetch },
     );
@@ -358,14 +377,18 @@ describe('installModule', () => {
     if (existsSync(tmpDir)) {
       expect(readdirSync(tmpDir)).toEqual([]);
     }
+    } finally {
+      blockRenameBasename.name = '';
+    }
   });
 
   it('manifest-enable failure preserves the install and warns (Stage C)', async () => {
     const { installModule } = await import('../src/channel/install.js');
     const { artifactPath, loadInstalledModules } = await import('../src/channel/installed.js');
-    const { mkdirSync } = await import('node:fs');
-    mkdirSync(join(home, 'modules.json.tmp'));
-    const res = await installModule(
+    blockRenameBasename.name = 'modules.json';
+    let res;
+    try {
+      res = await installModule(
       { moduleId: 'announcements', confirm: true },
       { catalog: catalogWith(), hostVersion: '2.0.0', fetchImpl: artifactFetch },
     );
@@ -373,6 +396,9 @@ describe('installModule', () => {
     expect(String(res.warning)).toContain('set_module_enabled');
     expect(existsSync(artifactPath('announcements', '1.0.0'))).toBe(true);
     expect(loadInstalledModules().modules.announcements.version).toBe('1.0.0');
+    } finally {
+      blockRenameBasename.name = '';
+    }
   });
 });
 

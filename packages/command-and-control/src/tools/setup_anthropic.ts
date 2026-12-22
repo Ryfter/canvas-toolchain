@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCcSecretsPath } from '../kb/config.js';
 import { autoActivateProvider, type AutoActivateResult } from './set_active_llm_provider.js';
@@ -112,10 +113,7 @@ export async function setupAnthropic(input: SetupAnthropicInput): Promise<SetupA
 
   const home = getCcSecretsPath();
   mkdirSync(home, { recursive: true });
-  const configPath = getAnthropicConfigPath();
-  const tmpPath = `${configPath}.tmp`;
-  writeFileSync(tmpPath, JSON.stringify(config, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmpPath, configPath);
+  atomicWriteJson(getAnthropicConfigPath(), config);
 
   const activation = autoActivateProvider('anthropic');
 

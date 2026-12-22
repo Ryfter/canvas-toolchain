@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { atomicWriteFile } from './atomic-write.js';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 export interface FetchRecommendedModelsInput {
@@ -45,7 +46,5 @@ export async function fetchRecommendedModels(input: FetchRecommendedModelsInput)
 
 function writeCache(cachePath: string, content: string): void {
   mkdirSync(dirname(cachePath), { recursive: true });
-  const tmp = `${cachePath}.tmp`;
-  writeFileSync(tmp, content, 'utf-8');
-  renameSync(tmp, cachePath);
+  atomicWriteFile(cachePath, content, { mode: 0o644 });
 }

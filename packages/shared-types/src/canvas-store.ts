@@ -20,13 +20,13 @@
  * rewrite that replaces an existing non-empty Canvas value, or a file it cannot
  * parse, is preceded by a timestamped backup.
  */
-import { randomBytes } from 'node:crypto';
 import {
-  chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync,
+  chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync,
 } from 'node:fs';
 import { platform } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { ccConfigHome, ccSecretsHome, cdsSecretsHome } from './app-paths.js';
+import { atomicWriteJson } from './atomic-write.js';
 import { normalizeCanvasHost } from './canvas-host.js';
 
 export const CC_HOME_ENV = 'CC_HOME';
@@ -166,56 +166,9 @@ function backupFile(path: string): string {
   return backupPath;
 }
 
-const RENAME_ATTEMPTS = 5;
-const RENAME_RETRY_MS = 50;
-
-/** A synchronous pause, so a retry stays inside the one write call. */
-function sleepSync(ms: number): void {
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-}
-
-/**
- * Rename the finished temp file over its destination.
- *
- * A fixed `${path}.tmp` name collides when several MCP hosts boot Command &
- * Control at the same moment — they all run the bridge — and on Windows a
- * rename over a file an indexer, antivirus or another host has open fails with
- * EPERM/EBUSY. So the temp name is unique per write, and the rename is retried
- * briefly before it reports a clear, actionable error.
- */
-function renameIntoPlace(tmp: string, path: string): void {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      renameSync(tmp, path);
-      return;
-    } catch (err) {
-      const code = (err as NodeJS.ErrnoException).code;
-      const transient = code === 'EPERM' || code === 'EBUSY';
-      if (!transient || attempt >= RENAME_ATTEMPTS) {
-        try { unlinkSync(tmp); } catch { /* the temp file is best-effort cleanup */ }
-        const detail = err instanceof Error ? err.message : String(err);
-        throw new Error(
-          transient
-            ? `CANVAS_STORE_WRITE_BLOCKED: could not replace ${path} (${code}). Another program ` +
-              `is holding the file — close your Canvas tools and retry, or delete ${path} by hand.`
-            : `CANVAS_STORE_WRITE_FAILED: could not write ${path} (${detail}).`,
-        );
-      }
-      sleepSync(RENAME_RETRY_MS);
-    }
-  }
-}
-
-/**
- * Atomic write (tmp + rename), owner-only on POSIX. `mode` is ignored when a
- * temp file left by an interrupted save already exists, so it is forced.
- */
+/** Atomic owner-only write. See atomicWriteJson for the temp-name and retry rules. */
 function writeJsonOwnerOnly(path: string, value: JsonObject): void {
-  mkdirSync(dirname(path), { recursive: true });
-  const tmp = `${path}.${process.pid}-${randomBytes(6).toString('hex')}.tmp`;
-  writeFileSync(tmp, JSON.stringify(value, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  if (platform() !== 'win32') chmodSync(tmp, 0o600);
-  renameIntoPlace(tmp, path);
+  atomicWriteJson(path, value, { errorCode: 'CANVAS_STORE_WRITE' });
 }
 
 export interface CanvasConfigPatch {

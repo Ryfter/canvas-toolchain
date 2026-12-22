@@ -196,6 +196,8 @@ export interface PageClos {
 export { normalizeCanvasHost, canvasBaseUrl } from './canvas-host.js';
 export { compareByTimestamp } from './compare.js';
 export type { SortDirection } from './compare.js';
+export { atomicWriteFile, atomicWriteJson } from './atomic-write.js';
+export type { AtomicWriteOptions } from './atomic-write.js';
 export * from './app-paths.js';
 export { remapLegacyPath } from './legacy-path-remap.js';
 export { legacyEntryRoot, migrateLegacyAppHome, MIGRATION_JOURNAL_FILE } from './app-home-migration.js';

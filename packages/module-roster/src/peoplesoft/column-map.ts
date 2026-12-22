@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/module-contract';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ColumnMapping } from '../types.js';
 
@@ -22,8 +23,6 @@ export function loadColumnMap(configDir: string): ColumnMapping | null {
 export function saveColumnMap(configDir: string, mapping: ColumnMapping): string {
   const path = columnMapPath(configDir);
   mkdirSync(join(configDir, 'roster-vault'), { recursive: true });
-  const tmp = `${path}.tmp`;
-  writeFileSync(tmp, JSON.stringify(mapping, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  renameSync(tmp, path);
+  atomicWriteJson(path, mapping);
   return path;
 }

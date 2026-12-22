@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteJson } from '@canvas-toolchain/shared-types';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCcDataPath } from '../kb/config.js';
 import { VERSION_SEGMENT } from './installed.js';
@@ -263,9 +264,7 @@ export async function fetchCatalog(opts: FetchCatalogOptions = {}): Promise<Modu
     try {
       // #127: same atomic tmp+rename+0o600 idiom as every other C&C state file —
       // the cache is a trust input to install, so keep it owner-only.
-      const tmp = `${cachePath}.tmp`;
-      writeFileSync(tmp, JSON.stringify({ fetchedAt: new Date(now()).toISOString(), catalog }, null, 2), { encoding: 'utf-8', mode: 0o600 });
-      renameSync(tmp, cachePath);
+      atomicWriteJson(cachePath, { fetchedAt: new Date(now()).toISOString(), catalog });
     } catch {
       // Cache write is best-effort.
     }

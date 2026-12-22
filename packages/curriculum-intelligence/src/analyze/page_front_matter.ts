@@ -1,4 +1,5 @@
-import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { atomicWriteFile } from '@canvas-toolchain/shared-types';
+import { readFileSync } from 'node:fs';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import type { PageTiers } from '@canvas-toolchain/shared-types';
 
@@ -37,9 +38,7 @@ export function writePageTiers(filePath: string, tiers: PageTiers): void {
   const fmYaml = stringifyYaml(mergedFm).trimEnd();
   const output = `---\n${fmYaml}\n---\n${body.startsWith('\n') ? body : '\n' + body}`;
 
-  const tmp = `${filePath}.tmp`;
-  writeFileSync(tmp, output, 'utf-8');
-  renameSync(tmp, filePath);
+  atomicWriteFile(filePath, output, { mode: 0o644 });
 }
 
 export function splitSections(body: string): AssignTiersSection[] {
