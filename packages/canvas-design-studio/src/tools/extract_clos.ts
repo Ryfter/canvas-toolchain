@@ -1,16 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
-
-const FM_PATTERN = /^---\n([\s\S]*?)\n---/;
+import { splitFrontMatter } from '@canvas-toolchain/shared-types';
 
 export function extractClosFromFile(mdPath: string): string[] {
   const raw = readFileSync(mdPath, 'utf-8');
-  const m = raw.match(FM_PATTERN);
-  if (!m) return [];
+  const split = splitFrontMatter(raw);
+  if (split.yaml === null || split.yaml.trim() === '') return [];
 
   let parsed: unknown;
   try {
-    parsed = parseYaml(m[1]);
+    parsed = parseYaml(split.yaml);
   } catch {
     return [];
   }

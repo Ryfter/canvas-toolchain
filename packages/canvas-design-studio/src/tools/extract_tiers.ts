@@ -1,8 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
-import type { PageTiers, SectionTier, Tier } from '@canvas-toolchain/shared-types';
-
-const FM_PATTERN = /^---\n([\s\S]*?)\n---/;
+import { splitFrontMatter, type PageTiers, type SectionTier, type Tier } from '@canvas-toolchain/shared-types';
 
 function isTier(v: unknown): v is Tier {
   return v === 1 || v === 2 || v === 3;
@@ -10,12 +8,12 @@ function isTier(v: unknown): v is Tier {
 
 export function extractTiersFromFile(mdPath: string): PageTiers | undefined {
   const raw = readFileSync(mdPath, 'utf-8');
-  const m = raw.match(FM_PATTERN);
-  if (!m) return undefined;
+  const split = splitFrontMatter(raw);
+  if (split.yaml === null || split.yaml.trim() === '') return undefined;
 
   let parsed: unknown;
   try {
-    parsed = parseYaml(m[1]);
+    parsed = parseYaml(split.yaml);
   } catch {
     return undefined;
   }

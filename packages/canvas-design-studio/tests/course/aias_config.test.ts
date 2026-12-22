@@ -63,6 +63,18 @@ describe('writeAiasDefaults', () => {
     expect(raw).not.toContain('defaultAiasNote:');
   });
 
+  it('updates a CRLF course-config without duplicating the fence', () => {
+    const f = join(tmpDir, 'course-config.md');
+    writeFileSync(f, '---\r\ntitle: ITM 370\r\n---\r\n# body\r\n');
+    expect(readAiasDefaults(f).level).toBeUndefined();
+    writeAiasDefaults(f, 3, 'CRLF note');
+    const raw = readFileSync(f, 'utf-8');
+    expect(raw.match(/^---\r?$/gm)).toHaveLength(2);
+    expect(raw).toContain('defaultAiasLevel: 3');
+    expect(raw).toContain('# body');
+    expect(readAiasDefaults(f).level).toBe(3);
+  });
+
   it('overwrites an existing default', () => {
     const f = join(tmpDir, 'course-config.md');
     writeFileSync(f, '---\ntitle: ITM 370\ndefaultAiasLevel: 2\ndefaultAiasNote: old\n---\n');
