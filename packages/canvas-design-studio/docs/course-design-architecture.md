@@ -124,7 +124,7 @@ All 13 page type renderers live in one file. Alternative: one file per page type
 
 ## Canvas HTML Constraints Baked Into Every Template
 
-Every renderer follows these rules (sourced from `CLAUDE.md` hard rules and `docs/canvas-design-kb/01-canvas-rce/`):
+Every renderer follows these rules (sourced from `AGENTS.md` hard rules and `docs/canvas-design-kb/01-canvas-rce/`):
 
 | Rule | Why |
 |---|---|

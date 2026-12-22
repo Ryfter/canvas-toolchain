@@ -6,7 +6,7 @@ tsconfig.json
 docs/
 ingest/
 output/
-CLAUDE.md
+AGENTS.md
 PROFESSOR-INSTRUCTIONS.txt
 DESIGN.md
 .superpowers/

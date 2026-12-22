@@ -2,7 +2,7 @@
 
 This guide is the entry point for any AI tool working on this monorepo. It maps the available CLIs and skills, explains which tool to reach for, and points to per-package handoff docs.
 
-If you are a human reading this: skim "Quick orientation" and "What lives where," then read the per-package `CLAUDE.md` or `AGENTS.md` for the area you are touching.
+If you are a human reading this: skim "Quick orientation" and "What lives where," then read the per-package `AGENTS.md` for the area you are touching.
 
 ---
 
@@ -30,9 +30,9 @@ Canvas Backup archive
 
 | Package | What it owns | Read first |
 | --- | --- | --- |
-| `packages/command-and-control/` | Single MCP entrypoint, workflow orchestration, registry, brand/layout adapters, **module registry/manifest loader** (`src/modules/`) | `CLAUDE.md`, `AGENTS.md` |
-| `packages/canvas-design-studio/` | Canvas-safe HTML generation, design review (Panopto extracted to `module-video`) | `CLAUDE.md`, `AGENTS.md` |
-| `packages/curriculum-intelligence/` | Course analysis, semester comparison, topic currency, planning | `CLAUDE.md`, `AGENTS.md` |
+| `packages/command-and-control/` | Single MCP entrypoint, workflow orchestration, registry, brand/layout adapters, **module registry/manifest loader** (`src/modules/`) | `AGENTS.md` |
+| `packages/canvas-design-studio/` | Canvas-safe HTML generation, design review (Panopto extracted to `module-video`) | `AGENTS.md` |
+| `packages/curriculum-intelligence/` | Course analysis, semester comparison, topic currency, planning | `AGENTS.md` |
 | `packages/module-contract/` | Plug-in module interfaces (`CanvasToolchainModule`, `ModuleTool`, `ModuleManifest`) shared by C&C + module packages | `src/index.ts` |
 | `packages/module-video/` | **First plug-in module:** Lecture Video — embed + transcripts. `VideoProvider` adapter layer; `PanoptoProvider` is provider #1 (Zoom/Teams/Meet/YouTube are future providers) | `src/index.ts`, `src/provider.ts` |
 | `packages/shared-types/` | TypeScript contracts shared across packages | `src/index.ts` |
@@ -43,7 +43,7 @@ Canvas Backup archive
 ## Working with AI agents
 
 This repo is routinely worked on with AI coding agents (Claude Code, and others). The
-project conventions that matter are in this file and the per-package `CLAUDE.md` /
+project conventions that matter are in this file and the per-package
 `AGENTS.md` handoffs. Pick whatever agent/tooling you prefer — nothing here depends on a
 specific vendor.
 
@@ -211,7 +211,7 @@ assertion when extending the shape.
 
 **Readiness engine (issue #151, closed):** the promise "this professor can now use Canvas Toolchain" is owned by one engine (`readSetupState()` / `applySetup()` / `runDoctor()` in C&C `src/setup/`), with the installer summary screen, `npx canvas-toolchain doctor`, and AI chat as thin clients. Extend the doctor rather than adding a second definition of "installed".
 
-**Agent handoffs:** `AGENTS.md` and `CLAUDE.md` are what the next agent reads first. Do not cite a machine-local checkout (a drive-letter path into a personal dev folder) or a source file that has moved, and do not leave a guard allowlist entry in place after the call it exempted is gone. `scripts/check-app-paths.mjs` fails the build on both.
+**Agent handoffs:** `AGENTS.md` files are what the next agent reads first. Do not cite a machine-local checkout (a drive-letter path into a personal dev folder) or a source file that has moved, and do not leave a guard allowlist entry in place after the call it exempted is gone. `scripts/check-app-paths.mjs` fails the build on both.
 
 ---
 
@@ -291,10 +291,8 @@ GitHub Project view: [Canvas Toolchain Roadmap](https://github.com/users/Ryfter/
 
 ## Per-package handoffs
 
-- [`packages/command-and-control/CLAUDE.md`](packages/command-and-control/CLAUDE.md) — coordinator, registry, adapters
-- [`packages/command-and-control/AGENTS.md`](packages/command-and-control/AGENTS.md) — repo layout, tool list, Panopto pipeline
-- [`packages/canvas-design-studio/CLAUDE.md`](packages/canvas-design-studio/CLAUDE.md) — Canvas HTML rules, KB, design tokens
-- [`packages/canvas-design-studio/AGENTS.md`](packages/canvas-design-studio/AGENTS.md) — transcript enrichment internals
+- [`packages/command-and-control/AGENTS.md`](packages/command-and-control/AGENTS.md) — coordinator, repo layout, tool list, Panopto pipeline
+- [`packages/canvas-design-studio/AGENTS.md`](packages/canvas-design-studio/AGENTS.md) — Canvas HTML rules, KB, design tokens, transcript enrichment
 - [`packages/curriculum-intelligence/AGENTS.md`](packages/curriculum-intelligence/AGENTS.md) — analysis engine internals
 
 <!-- grimdex:start -->

@@ -72,13 +72,13 @@ Output as a standalone HTML snippet.
 ## Update the Design System Colors
 
 ```
-Read DESIGN.md and CLAUDE.md.
+Read DESIGN.md and AGENTS.md.
 
 Update the design system to use Example University's official colors:
 - Primary: #0033A0 (University Blue)
 - Secondary: #D64309 (University Orange)
 - Adjust any component tokens that reference primary colors.
-- Update the corresponding values in CLAUDE.md Design Tokens section.
+- Update the corresponding values in AGENTS.md Design Tokens section.
 - Show me a before/after summary of what changed.
 ```
 
