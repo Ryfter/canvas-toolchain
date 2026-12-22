@@ -1,7 +1,7 @@
 {
   "name": "@canvas-toolchain/module-group-builder",
   "license": "MIT",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "description": "Group Creator/Maintainer module for canvas-toolchain",
   "type": "module",
   "main": "dist/index.js",
@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@canvas-toolchain/module-contract": "2.4.2",
+    "@canvas-toolchain/module-contract": "2.4.3",
     "@modelcontextprotocol/sdk": "^1.32.1"
   },
   "devDependencies": {
@@ -20,7 +20,7 @@
     "vitest": "^4.1.12"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "publishConfig": {
     "access": "public"

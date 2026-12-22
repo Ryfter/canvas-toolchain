@@ -1,7 +1,7 @@
 {
   "name": "@canvas-toolchain/canvas-design-studio",
   "license": "MIT",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "description": "Canvas Design Studio — MCP server for generating, validating, and publishing Canvas LMS pages",
   "type": "module",
   "main": "dist/index.js",
@@ -17,15 +17,15 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.36.0",
-    "@canvas-toolchain/shared-llm": "2.4.2",
-    "@canvas-toolchain/shared-types": "2.4.2",
+    "@canvas-toolchain/shared-llm": "2.4.3",
+    "@canvas-toolchain/shared-types": "2.4.3",
     "@inquirer/prompts": "^7.0.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "axe-core": "^4.12.1",
     "cheerio": "^1.2.0",
     "color": "^4.2.3",
     "jsdom": "^29.1.1",
-    "juice": "^11.1.1",
+    "juice": "^12.2.9",
     "yaml": "^2.9.0",
     "zod": "^4.6.7"
   },
@@ -38,7 +38,7 @@
     "vitest": "^4.1.12"
   },
   "engines": {
-    "node": "^20.19 || >=22.12"
+    "node": ">=22.12"
   },
   "repository": {
     "type": "git",

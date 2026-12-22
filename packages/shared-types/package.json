@@ -1,7 +1,7 @@
 {
   "name": "@canvas-toolchain/shared-types",
   "license": "MIT",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "description": "Shared TypeScript types and the Canvas host rule and credential-store bridge used by Curriculum Intelligence, Canvas Design Studio, and Command & Control",
   "type": "module",
   "main": "dist/index.js",
@@ -16,7 +16,7 @@
     "vitest": "^4.1.12"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "publishConfig": {
     "access": "public"

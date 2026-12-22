@@ -92,7 +92,7 @@ nvm install --lts
 nvm use --lts
 ```
 
-After installing, run `node --version` to confirm Node 20 or later is active.
+After installing, run `node --version` to confirm Node 22.12 or later is active.
 
 ---
 
