@@ -147,6 +147,10 @@ if (subcommand === 'doctor') {
   await doctorCommand(rest);
 } else if (subcommand === '--help' || subcommand === '-h' || subcommand === 'help') {
   process.stdout.write(HELP);
+} else if (subcommand !== undefined && !subcommand.startsWith('-')) {
+  // A typo such as `doctr` used to start the MCP server, which looks like a hang.
+  console.error(`Canvas Toolchain: unknown command "${subcommand}".\n\n${HELP}`);
+  process.exit(2);
 } else {
   startServer(process.argv.slice(2));
 }

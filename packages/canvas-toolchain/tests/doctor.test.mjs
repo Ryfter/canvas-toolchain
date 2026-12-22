@@ -223,3 +223,10 @@ describe('missing build', () => {
     }
   });
 });
+
+it('rejects an unknown command instead of starting the server', async () => {
+  const { code, stdout, stderr } = await runCli(['doctr']);
+  assert.equal(code, 2);
+  assert.equal(stdout, '');
+  assert.match(stderr, /unknown command "doctr"/);
+});

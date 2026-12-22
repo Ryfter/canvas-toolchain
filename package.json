@@ -1,6 +1,6 @@
 {
   "name": "canvas-toolchain-monorepo",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "description": "Monorepo for Curriculum Intelligence, Canvas Design Studio, and Command & Control MCP servers",
   "license": "MIT",
   "private": true,
@@ -21,7 +21,7 @@
     "dev:cc": "npm run dev --workspace=packages/command-and-control"
   },
   "engines": {
-    "node": "^20.19 || >=22.12"
+    "node": ">=22.12"
   },
   "devDependencies": {
     "esbuild": "^0.28.1"
@@ -34,7 +34,6 @@
     "proxy-addr": "^2.0.8",
     "qs": "^6.16.0",
     "source-map-js": "^1.2.2",
-    "undici@<=6.28.0": "^6.29.0",
     "undici@>=7.0.0 <=7.29.0": "^7.29.1",
     "parse5": "^8.1.1",
     "css-what": "^8.1.0"

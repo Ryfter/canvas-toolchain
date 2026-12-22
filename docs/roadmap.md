@@ -1,10 +1,10 @@
 # Canvas Toolchain Roadmap
 
-_Last updated: 2026-11-10. This is the planned order of work: what ships next, what release it lands in, and what is parked as an idea. Dates are intentionally absent from the plan; the order is the commitment, not the calendar. Shipped sections below carry their real dates._
+_Last updated: 2026-12-21. This is the planned order of work: what ships next, what release it lands in, and what is parked as an idea. Dates are intentionally absent from the plan; the order is the commitment, not the calendar. Shipped sections below carry their real dates._
 
 ## Where we are
 
-**Current release: v2.4.2** (2026-11-10). Open issues: **#199** only (the manual fresh-machine install check). Treat `gh issue list --state open` as the source of truth, not this page.
+**Current release: v2.4.3** (2026-12-21). Open issues: **#199** only (the manual fresh-machine install check). Treat `gh issue list --state open` as the source of truth, not this page.
 
 Release line since the last version of this page:
 
@@ -18,12 +18,12 @@ Release line since the last version of this page:
 
 The setup/readiness engine (#151, closed) shipped in v2.4.0: `ct_setup doctor` / `get_started` / `apply`, `npx canvas-toolchain doctor [--json]`, MCP host wiring detection, a single Canvas credential store, an LM Studio provider, a slimmed installer with no secrets or client-side build, and the generated **skill graph** (86 operations, topic maps, lint and freshness gates in CI). Specs: [`docs/2026-08-21-install-simplification.md`](2026-08-21-install-simplification.md), [`docs/skill-graph.md`](skill-graph.md), [`docs/specs/2026-10-18-paths-and-module-credentials.md`](specs/2026-10-18-paths-and-module-credentials.md).
 
-**Health snapshot (2026-11-10):** `npm audit` reports 0 vulnerabilities; no open Dependabot alerts; all five bundled modules and the channel module are on contract v2.
+**v2.4.3 (2026-12-21)** was the housekeeping release: Node 20 retired (Node 22.12+ is now required), `juice` 12, one atomic writer for secret and config files, CRLF-safe front matter, off-origin pagination refusal in one shared parser, the refreshed Canvas HTML allowlist in the validator and the generator (#270), and patched `parse5` and `css-what`. `npm audit` reports 0 vulnerabilities.
 
 ## Next releases, in order
 
-1. **#199: fresh-machine install verification** (maintainer, needs real desktops). Run the native installer on a Mac desktop and on Windows; the `npx` path is already verified on 2.4.0 through 2.4.2. Pair it with **CT-99**, the manual Windows proof of the app-folder migration (seed an old-style home, run the doctor).
-2. **v2.4.3 housekeeping (no behavior change).** Rewrite this page and the `AGENTS.md` status (this PR); drop Node 20 (end of life) from the CI matrix and `engines`, then remove the `undici` override it pinned and try `juice` 12; apply the minor dependency bumps (`@modelcontextprotocol/sdk`, `axe-core`, `tsx`, `esbuild`, `fast-xml-parser`); delete merged local and remote branches; remove the leftover `release-checklist-v2.2.0.md` and `release-notes-v2.2.0.draft.md`. Major bumps (`jsdom` 31, `better-sqlite3` 13, `color` 5, `@inquirer/prompts` 8) each get their own issue and PR.
+1. **#199: fresh-machine install verification** (maintainer, needs real desktops). Run the native installer on a Mac desktop and on Windows with v2.4.3. In the same sitting: **CT-99**, the manual Windows proof of the app-folder migration (seed an old-style home, run the doctor), and a live-course check that a saved page keeps `box-shadow`, `gap` and `opacity` (#270 shipped on Instructure's published list without it).
+2. **Major dependency bumps**, one issue and PR each: `jsdom` 31, `better-sqlite3` 13, `color` 5, `@inquirer/prompts` 10, `typescript` 7, `vitest` 5.
 3. **v2.5.0: generation-quality eval harness, then the model and SDK refresh.** A golden-input regression suite for the LLM-generated outputs (rubric rewrites, page generation, quiz generation), so moving off the aging default model ids (`claude-haiku-4-5-20251001`, `claude-sonnet-4-6`) and the `@anthropic-ai/sdk` 0.36 line (latest is 1.x) becomes a verifiable diff instead of a judgment call. Needs a short design conversation first (what the goldens are, who grades them, cost per run).
 4. **v2.6.0: module migration pilot.** Five modules are still compiled into the base install (video, oral-assessment, group-builder, roster, peerassessment) while the catalog channel has carried only the Announcements Auditor. Candidate: move `module-video` alone first, which proves the channel with a second module before moving the rest. **Decision pending (Kevin).** The open question about credential-kind lookup for disabled channel modules belongs here.
 5. **v2.7.0: assisted template creator plus information hierarchy, and rubric persona explanations.** One combined design effort: the browse half exists (`show_canvas_capabilities` / `preview_canvas_pattern`); what is missing is the assisted "build a valid page from structured choices" flow, with the at-a-glance / working-detail / deep-support content tiers as the structure it asks about. `draft_student_rubric` accepts course personas but does not yet emit per-persona criterion explanations (small, well-bounded). Needs a brainstorm before any build.
@@ -31,9 +31,6 @@ The setup/readiness engine (#151, closed) shipped in v2.4.0: `ct_setup doctor` /
 ## Code health backlog (unscheduled; pick up alongside the releases above)
 
 - **`surface/registry.ts` is ~2,000 lines.** Split by intent area once the surface stops changing; the generated skill tree and CI gates make the split safe.
-- **Deprecated shims still have callers:** Design Studio's `auditAccessibility` / `accessibilityWarnings` (marked "kept for C&C until Phase 2"; Phase 2 shipped, but `layout_adapter.ts` and `lib/page-renderer.ts` still call `auditAccessibility`) and the old `snapshotDir` / `createSnapshotDir` helpers in `publish/snapshot_store.ts` (still imported by `rollback_course_publish.ts` and `breadcrumbs.ts`). Move those callers to the canonical conformance report and the `*For(snapshotId, courseDir)` variants, then delete the shims.
-- **Launcher edge case:** the `canvas-toolchain` bin silently starts the MCP server on an unknown first argument; a typo such as `doctr` looks like a hang. Print usage instead.
-- **Release notes hygiene:** the GitHub release bodies for v2.2.0 through v2.3.0 carry the v2.1.0 text, because the notes template was not updated for those tags. Add a release-checklist step (and a CI guard) that the top of `installer-release.md` names the tag being released.
 - **Doctor honesty:** `ct_setup module_credentials set` now has an offline path; consider surfacing "saved unvalidated" credentials in the doctor so they are not forgotten.
 
 

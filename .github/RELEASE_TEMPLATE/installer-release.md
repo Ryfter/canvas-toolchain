@@ -1,5 +1,17 @@
 # Canvas Toolchain Installer
 
+## What's new in v2.4.3
+
+**A maintenance and reliability update. One thing to check: if you run the toolchain with your own copy of Node, it now needs Node 22.12 or newer.** The desktop installer brings its own, so there is nothing to do there.
+
+- **Pages keep more of their styling.** Canvas now allows shadows, opacity, transitions and `gap`, so the toolchain stops removing them. Elements pinned in place (`position: fixed` or `sticky`) are still removed because Canvas does not allow them.
+- **Safer saving of your settings and logins.** Every settings and login file is now written the same careful way, so two copies running at once cannot damage one or leave it readable by others.
+- **Files edited on Windows are read correctly.** A page or note with Windows line endings no longer reads as empty or gains a second header.
+- **A typo in a command now says so.** `npx canvas-toolchain doctr` used to sit there as if it had hung.
+- **Security updates** to several background libraries.
+
+Full diff: [v2.4.2...v2.4.3](https://github.com/Ryfter/canvas-toolchain/compare/v2.4.2...v2.4.3)
+
 ## What's new in v2.4.2
 
 **A small polish and reliability update. Nothing to do on your side.**
